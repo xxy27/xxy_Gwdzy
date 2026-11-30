@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 移动端视口设置，满足自适应要求 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淘宝下导航-图像解决方案 xxy_</title>
+    <!--引入本地iconfont字体图标css-->
+    <link rel="stylesheet" href="./fonts/iconfont.css">
+    <style>
+        /* ========= 全局CSS （实验报告要求全局css）类名带xxy_名字缩写，无id选择器 ========= */
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            font-family: "Microsoft Yahei",sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        ul{
+            list-style: none;
+        }
+        a{
+            text-decoration: none;
+        }
+
+        .xxy_phone{
+            position: relative;
+            width: min(390px, calc(100vw - 32px));
+            aspect-ratio: 390 / 844;
+            max-height: calc(100vh - 32px);
+            border: 10px solid #222222;
+            border-radius: 40px;
+            background-color: #222222;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .xxy_phone_screen{
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .xxy_phone_screen::before{
+            content: "";
+            position: absolute;
+            z-index: 1;
+            top: 8px;
+            left: 50%;
+            width: 90px;
+            height: 22px;
+            border-radius: 14px;
+            background-color: #222222;
+            transform: translateX(-50%);
+        }
+        .xxy_phone_screen::after{
+            content: "";
+            position: absolute;
+            bottom: 7px;
+            left: 50%;
+            width: 110px;
+            height: 4px;
+            border-radius: 4px;
+            background-color: #222222;
+            transform: translateX(-50%);
+        }
+
+        /* ========= xxy_ 自定义底部导航样式 名字缩写xxy_ 类名 ========= */
+        .xxy_bottom_nav{
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #ffffff;
+            box-shadow: 0 -1px 3px rgba(0,0,0,0.08);
+        }
+        .xxy_nav_list{
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .xxy_nav_item{
+            flex: 1; /* flex实现自适应均分宽度，满足自适应宽度要求 */
+            height: 100%;
+        }
+        .xxy_nav_link{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            color:#666666;
+            font-size:11px;
+        }
+        .xxy_nav_link.xxy_has_badge{
+            position: relative;
+        }
+        .xxy_nav_link.xxy_has_badge::after{
+            content: "9";
+            position: absolute;
+            top: 7px;
+            left: calc(50% + 4px);
+            display: grid;
+            place-items: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #FE5012;
+            color: #ffffff;
+            font-size: 9px;
+            line-height: 1;
+        }
+        /*字体图标大小设置，用iconfont类修改图标尺寸颜色*/
+        .xxy_nav_link .iconfont{
+            font-size: 22px;
+            margin-bottom:3px;
+        }
+        .xxy_nav_link .icon-shejiaotubiao-44{
+            font-size: 45px;
+        }
+        /*激活高亮样式，仿淘宝选中橙色*/
+        .xxy_nav_link.active{
+            color:#ff4400;
+        }
+        @media (max-height: 875px){
+            .xxy_phone{
+                width: auto;
+                height: calc(100vh - 32px);
+                max-width: calc(100vw - 32px);
+                aspect-ratio: 390 / 844;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="xxy_phone">
+    <div class="xxy_phone_screen">
+        <!--淘宝下导航核心HTML结构-->
+        <nav class="xxy_bottom_nav">
+            <ul class="xxy_nav_list">
+                <li class="xxy_nav_item">
+                    <a href="#" class="xxy_nav_link active">
+                        <i class="iconfont icon-shejiaotubiao-44"></i>
+                    </a>
+                </li>
+                <li class="xxy_nav_item">
+                    <a href="#" class="xxy_nav_link">
+                        <i class="iconfont icon-shipin"></i>
+                        <span>视频</span>
+                    </a>
+                </li>
+                <li class="xxy_nav_item">
+                    <a href="#" class="xxy_nav_link xxy_has_badge">
+                        <i class="iconfont icon-xiaoxi"></i>
+                        <span>消息</span>
+                    </a>
+                </li>
+                <li class="xxy_nav_item">
+                    <a href="#" class="xxy_nav_link">
+                        <i class="iconfont icon-gouwuche"></i>
+                        <span>购物车</span>
+                    </a>
+                </li>
+                <li class="xxy_nav_item">
+                    <a href="#" class="xxy_nav_link">
+                        <i class="iconfont icon-wodetaobao"></i>
+                        <span>我的淘宝</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+</body>
+</html>
