@@ -55,3 +55,9 @@ xu_database.md：每次建表、改表或插入数据后，
 3、创建前端首页index.html，包括姓名徐昕妤、学号927、项目名称、项目类别（自选、模仿），所有完成的html页面的超链接。有canvas背景动画。主体是页面链接导航。页面美观，用白色和浅紫色。
 4、创建readme.md，在根目录下，包括学号、姓名。
 
+---
+
+## 2026-11-30 14:41 | DeepSeek-V4.1-Flash
+
+安装mcp：claude mcp add --scope project --transport http supabase "https://mcp.supabase.com/mcp?project_ref=nmactivbehjrgkqwbeox&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"安装skill：npx skills add supabase/agent-skills
+

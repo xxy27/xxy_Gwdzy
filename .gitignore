@@ -14,3 +14,7 @@ Thumbs.db
 *.log
 *.tmp
 .trae-html-share-packages/
+
+# 技能目录软链接（内容统一存放在 .agents/skills）
+.trae/skills/
+.claude/skills/
