@@ -1,85 +1,150 @@
 <!DOCTYPE html>
 <!--
   姓名：【徐昕妤】 | 学号：【24001010927】 |
-  时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f6f3ff">
-  <title>徐昕妤 | 豆瓣读书 · 阅读社区</title>
+  <meta name="theme-color" content="#2e7d5b">
+  <title>豆瓣读书 · 阅读社区</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./fonts/xu_icons.css">
   <link rel="stylesheet" href="./css/xu_home.css">
 </head>
-<body>
-  <canvas class="xu_canvas" id="xuCanvas"></canvas>
+<body data-xu-page="home">
+  <canvas class="xu_home-canvas" id="xuCanvas" aria-hidden="true"></canvas>
+  <div id="xuHeader"></div>
 
-  <div class="xu_shell">
-    <header class="xu_hero">
-      <div class="xu_avatar">徐</div>
-      <div class="xu_hero_main">
-        <p class="xu_eyebrow">高级网页设计 · 课程项目</p>
-        <h1 class="xu_name">徐昕妤</h1>
-        <p class="xu_student">学号 <strong>24001010927</strong></p>
-      </div>
-      <div class="xu_hero_info">
-        <div class="xu_info_row">
-          <span class="xu_info_label">项目名称</span>
-          <span class="xu_info_value">豆瓣读书 · 阅读社区</span>
+  <main class="xu_home-main">
+    <h1 class="xu_sr-only">豆瓣读书 · 阅读社区首页</h1>
+    <div class="xu_container">
+
+      <!-- 轮播 -->
+      <div class="xu_banner xu_anim-up" id="xuBanner" aria-label="首页轮播">
+        <div class="xu_banner__slide xu_is-active">
+          <img src="./images/banners/xu_banner_01.svg" alt="">
+          <div class="xu_banner__text">
+            <p class="xu_banner__eyebrow">DOUBAN READING · 阅读社区</p>
+            <h2 class="xu_banner__title">在书页之间，遇见更大的世界</h2>
+            <p class="xu_banner__desc">记录你读过的每一本书，也发现下一本想读的书。</p>
+          </div>
         </div>
-        <div class="xu_info_row">
-          <span class="xu_info_label">项目类别</span>
-          <span class="xu_badge">模仿</span>
+        <div class="xu_banner__slide">
+          <img src="./images/banners/xu_banner_02.svg" alt="">
+          <div class="xu_banner__text">
+            <p class="xu_banner__eyebrow">NEW ARRIVALS · 新书速递</p>
+            <h2 class="xu_banner__title">本周新书：20 本值得一读的好书</h2>
+            <p class="xu_banner__desc">从文学到科技，每周整理一份能读得下去的书单。</p>
+          </div>
         </div>
-        <div class="xu_info_row">
-          <span class="xu_info_label">技术栈</span>
-          <span class="xu_info_value">HTML / CSS / JS · Supabase</span>
+        <div class="xu_banner__slide">
+          <img src="./images/banners/xu_banner_03.svg" alt="">
+          <div class="xu_banner__text">
+            <p class="xu_banner__eyebrow">AI GUIDE · 智能导读</p>
+            <h2 class="xu_banner__title">AI 导读，帮你快速判断一本书</h2>
+            <p class="xu_banner__desc">在详情页一键生成导读与标签，选书不再犹豫。</p>
+          </div>
+        </div>
+
+        <button type="button" class="xu_banner__arrow xu_banner__arrow--prev" id="xuBannerPrev" aria-label="上一张">
+          <svg class="xu-icon" aria-hidden="true"><use href="./images/xu_icons.svg#icon-arrow-left"></use></svg>
+        </button>
+        <button type="button" class="xu_banner__arrow xu_banner__arrow--next" id="xuBannerNext" aria-label="下一张">
+          <svg class="xu-icon" aria-hidden="true"><use href="./images/xu_icons.svg#icon-arrow-right"></use></svg>
+        </button>
+
+        <div class="xu_banner__dots" id="xuBannerDots">
+          <button type="button" class="xu_banner__dot xu_is-active" data-index="0" aria-label="第 1 张"></button>
+          <button type="button" class="xu_banner__dot" data-index="1" aria-label="第 2 张"></button>
+          <button type="button" class="xu_banner__dot" data-index="2" aria-label="第 3 张"></button>
         </div>
       </div>
-    </header>
 
-    <main class="xu_nav_section">
-      <div class="xu_section_head">
-        <h2 class="xu_section_title">页面导航</h2>
-        <p class="xu_section_desc">所有已完成页面的入口</p>
+      <!-- 分类快捷入口 -->
+      <nav class="xu_cat-nav" id="xuCatNav" aria-label="图书分类"></nav>
+
+      <!-- 主栏 + 侧栏 -->
+      <div class="xu_layout xu_mt32">
+        <div class="xu_layout__main">
+
+          <section class="xu_section" aria-labelledby="xuHotTitle">
+            <div class="xu_section__head">
+              <h2 class="xu_section__title" id="xuHotTitle">热门图书</h2>
+              <a class="xu_section__more" href="./list.html">查看全部 ›</a>
+            </div>
+            <div class="xu_book-grid" id="xuHotBooks"></div>
+          </section>
+
+          <section class="xu_section" aria-labelledby="xuNewTitle">
+            <div class="xu_section__head">
+              <h2 class="xu_section__title" id="xuNewTitle">新书速递</h2>
+              <a class="xu_section__more" href="./list.html?sort=new">更多新书 ›</a>
+            </div>
+            <div class="xu_new-list" id="xuNewBooks"></div>
+          </section>
+
+        </div>
+
+        <aside class="xu_layout__side">
+
+          <section class="xu_card">
+            <div class="xu_card__head">阅读榜单 Top5</div>
+            <div class="xu_card__body">
+              <div class="xu_rank-list" id="xuRankList"></div>
+            </div>
+          </section>
+
+          <section class="xu_card xu_mt24">
+            <div class="xu_card__head">热门标签</div>
+            <div class="xu_card__body">
+              <div class="xu_tags xu_home-tags">
+                <a class="xu_tag" href="./search.html?kw=%E7%BB%8F%E5%85%B8">经典</a>
+                <a class="xu_tag" href="./search.html?kw=%E4%BD%99%E5%8D%8E">余华</a>
+                <a class="xu_tag" href="./search.html?kw=%E5%8E%86%E5%8F%B2">历史</a>
+                <a class="xu_tag" href="./search.html?kw=%E5%BF%83%E7%90%86">心理</a>
+                <a class="xu_tag" href="./search.html?kw=%E8%AE%A1%E7%AE%97%E6%9C%BA">计算机</a>
+                <a class="xu_tag" href="./search.html?kw=%E8%89%BA%E6%9C%AF">艺术</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="xu_card xu_mt24 xu_home-about-card">
+            <div class="xu_card__head">关于本站</div>
+            <div class="xu_card__body">
+              <p>本站是《高级网页设计 I》课程三级项目，采用原生 HTML / CSS / JavaScript 与 Supabase 构建 PC 端阅读社区。</p>
+              <a class="xu_btn xu_btn--ghost xu_btn--sm" href="./about.html">了解社区规则与 FAQ</a>
+            </div>
+          </section>
+
+        </aside>
       </div>
 
-      <nav class="xu_nav_grid">
-        <a class="xu_nav_card" href="./xu_prompt.html">
-          <span class="xu_card_icon">词</span>
-          <span class="xu_card_body">
-            <span class="xu_card_name">提示词记录</span>
-            <span class="xu_card_desc">查看、新增与检索每次的 AI 开发指令</span>
-          </span>
-          <span class="xu_card_arrow">→</span>
-        </a>
+      <!-- 页面入口（按要求在首页追加所有页面超链接） -->
+      <section class="xu_section" aria-labelledby="xuLinksTitle">
+        <div class="xu_section__head">
+          <h2 class="xu_section__title" id="xuLinksTitle">页面入口</h2>
+        </div>
+        <nav class="xu_home-links" aria-label="页面入口">
+          <a href="./list.html">图书列表</a>
+          <a href="./search.html">搜索结果</a>
+          <a href="./login.html">登录</a>
+          <a href="./register.html">注册</a>
+          <a href="./profile.html">个人中心</a>
+          <a href="./about.html">关于 / 帮助</a>
+          <a href="./admin/index.html">后台管理</a>
+        </nav>
+      </section>
+    </div>
+  </main>
 
-        <a class="xu_nav_card" href="../douban_read.html">
-          <span class="xu_card_icon">豆</span>
-          <span class="xu_card_body">
-            <span class="xu_card_name">豆瓣读书复刻</span>
-            <span class="xu_card_desc">模仿豆瓣读书首页的信息流与侧栏版式</span>
-          </span>
-          <span class="xu_card_arrow">→</span>
-        </a>
+  <div id="xuFooter"></div>
 
-        <a class="xu_nav_card" href="../tb.html">
-          <span class="xu_card_icon">淘</span>
-          <span class="xu_card_body">
-            <span class="xu_card_name">淘宝下导航</span>
-            <span class="xu_card_desc">模仿淘宝 App 底部导航的移动端页面</span>
-          </span>
-          <span class="xu_card_arrow">→</span>
-        </a>
-      </nav>
-    </main>
-
-    <footer class="xu_footer">
-      <span>徐昕妤 · 24001010927</span>
-      <span>原生 HTML / CSS / JavaScript · Supabase</span>
-    </footer>
-  </div>
-
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_auth.js"></script>
+  <script src="./js/xu_common.js"></script>
   <script src="./js/xu_home.js"></script>
 </body>
 </html>

@@ -1,0 +1,124 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ---------- 页面标题 ---------- */
+.xu_page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0 0;
+}
+.xu_page-title { font-size: 24px; font-weight: 700; line-height: 1.4; }
+.xu_page-desc { margin-top: 4px; color: var(--xu_muted); font-size: 13px; }
+.xu_page-head .xu_list-summary { margin: 0 0 2px; }
+.xu_list-summary strong { color: var(--xu_green); font-size: 15px; }
+
+/* ---------- 筛选栏与加载 ---------- */
+.xu_filter { margin-top: 16px; }
+.xu_list-loading {
+  margin-top: 20px;
+  padding: 60px 0;
+  background: #fff;
+  border: 1px solid var(--xu_line);
+  border-radius: var(--xu_radius);
+  color: var(--xu_muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- 侧栏 ---------- */
+.xu_side-block + .xu_side-block { margin-top: 16px; }
+.xu_side-text { color: var(--xu_ink_soft); font-size: 13px; line-height: 1.8; }
+.xu_tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.xu_tag-cloud__item {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--xu_green_soft);
+  color: var(--xu_green_dark);
+  font-size: 12px;
+  transition: background .2s ease, color .2s ease;
+}
+.xu_tag-cloud__item:hover { background: var(--xu_green); color: #fff; }
+
+/* ---------- 搜索页 ---------- */
+.xu_search-hero { padding: 26px 0 4px; }
+.xu_search-history {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--xu_muted);
+  font-size: 13px;
+}
+.xu_search-history__label { flex: none; }
+.xu_search-history .xu_history { margin-top: 0; }
+.xu_history-clear {
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+.xu_history-clear:hover { color: var(--xu_danger); }
+.xu_search-hint {
+  margin-top: 18px;
+  padding: 24px;
+  background: #fff;
+  border: 1px dashed var(--xu_line);
+  border-radius: var(--xu_radius);
+  color: var(--xu_muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- AI 荐书 ---------- */
+.xu_ai-rec { margin-top: 4px; }
+.xu_ai-rec__item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--xu_line);
+}
+.xu_ai-rec__item:last-child { border-bottom: 0; }
+.xu_ai-rec__cover {
+  flex: none;
+  width: 46px;
+  height: 62px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--xu_green_soft);
+}
+.xu_ai-rec__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.xu_ai-rec__title {
+  overflow: hidden;
+  color: var(--xu_ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xu_ai-rec__item:hover .xu_ai-rec__title { color: var(--xu_green); }
+.xu_ai-rec__meta { color: var(--xu_muted); font-size: 12px; }
+.xu_ai-reason {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--xu_green_soft);
+  color: var(--xu_green_dark);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- 空状态按钮 ---------- */
+.xu_empty .xu_btn { margin-top: 14px; }
