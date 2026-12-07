@@ -101,3 +101,21 @@ xu_database.md：每次建表、改表或插入数据后，
 ## 2026-12-07 16:30 | DeepSeek-V4.1-Flash
 
 实现后台 5 个页面与 ECharts 仪表盘：侧栏布局、管理员守卫、统计卡片、分类图书占比饼图、近 7 天新增折线图、评分区间柱状图；图书/分类/书评/用户均支持列表、搜索防抖、分页、新增、编辑、删除与操作提示。
+
+---
+
+## 2026-12-07 16:55 | DeepSeek-V4.1-Flash
+
+`d:\AI Web 4\douban_read.html#L346-395` `frontend/css/xu_search.css` `frontend/css/xu_detail.css` 两个模块位置有些不对，按照我给的去修改位置（确认为首页「热门标签」「畅销图书榜」两个侧栏模块，按 douban_read.html 的侧栏定位调整）。
+
+---
+
+## 2026-12-07 17:10 | DeepSeek-V4.1-Flash
+
+`d:\AI Web 4\douban_read.html#L167-217` 新书速递模块的样式也找给的修改了。
+
+---
+
+## 2026-12-07 17:15 | DeepSeek-V4.1-Flash
+
+上传到github

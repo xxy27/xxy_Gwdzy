@@ -39,7 +39,6 @@
 
 .xu_home_main {
   flex: 1;
-  min-width: 0;
 }
 
 .xu_home_aside {
@@ -246,6 +245,14 @@
 .xu_home_newbook {
   width: 88%;
   margin: 30px 0;
+  line-height: normal;
+}
+
+@media (max-width: 1081px) {
+  .xu_home_newbook {
+    width: calc(75% - 16px);
+    margin-left: 16px;
+  }
 }
 
 .xu_home_cards {
@@ -257,11 +264,6 @@
 .xu_home_card {
   width: 96px;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.xu_home_card:hover {
-  transform: translateY(-2px);
 }
 
 .xu_home_card img {
@@ -269,12 +271,6 @@
   height: 180px;
   object-fit: cover;
   margin-bottom: 8px;
-  border: 1px solid #eee;
-  transition: box-shadow 0.2s ease;
-}
-
-.xu_home_card:hover img {
-  box-shadow: 0 6px 14px rgba(0, 0, 0, .16);
 }
 
 .xu_home_card p {
