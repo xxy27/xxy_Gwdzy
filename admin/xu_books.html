@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台 · 图书管理 | 徐昕妤</title>
+  <link rel="icon" href="../images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/xu_admin.css">
+</head>
+<body class="xu_admin_body">
+  <aside class="xu_admin_side">
+    <div class="xu_admin_brand">豆瓣读书 · 后台</div>
+    <nav class="xu_admin_nav">
+      <a data-xu-nav href="./index.html">仪表盘</a>
+      <a data-xu-nav href="./xu_books.html">图书管理</a>
+      <a data-xu-nav href="./xu_categories.html">分类管理</a>
+      <a data-xu-nav href="./xu_reviews.html">书评管理</a>
+      <a data-xu-nav href="./xu_users.html">用户管理</a>
+      <a href="../index.html">返回前台</a>
+      <a href="#" data-xu-admin-logout>退出登录</a>
+    </nav>
+  </aside>
+
+  <div class="xu_admin_main">
+    <header class="xu_admin_top">
+      <span class="xu_admin_crumb">后台 / 图书管理</span>
+      <span class="xu_admin_user" data-xu-admin-user></span>
+    </header>
+
+    <main class="xu_admin_content" data-xu-page="books">
+      <section class="xu_admin_card">
+        <div class="xu_toolbar">
+          <input class="xu_input xu_search" type="text" placeholder="搜索书名 / 作者 / ISBN" data-xu-search>
+          <button class="xu_btn xu_btn_primary" type="button" data-xu-add>新增图书</button>
+          <span class="xu_toolbar_total" data-xu-total>共 0 本</span>
+        </div>
+
+        <div class="xu_table_wrap">
+          <table class="xu_table">
+            <thead>
+              <tr>
+                <th class="xu_col_cover">封面</th>
+                <th>书名</th>
+                <th>作者</th>
+                <th>分类</th>
+                <th class="xu_col_rating">评分</th>
+                <th class="xu_col_price">价格</th>
+                <th class="xu_col_status">状态</th>
+                <th class="xu_col_actions">操作</th>
+              </tr>
+            </thead>
+            <tbody data-xu-tbody></tbody>
+          </table>
+        </div>
+
+        <div class="xu_admin_pager" data-xu-pager></div>
+      </section>
+
+      <div class="xu_modal" data-xu-modal hidden>
+        <div class="xu_modal_mask" data-xu-modal-close></div>
+        <div class="xu_modal_card xu_modal_card_wide" role="dialog" aria-modal="true">
+          <header class="xu_modal_head">
+            <h2 data-xu-modal-title>新增图书</h2>
+            <button type="button" class="xu_modal_close" data-xu-modal-close aria-label="关闭">×</button>
+          </header>
+          <form data-xu-form novalidate>
+            <div class="xu_form_grid">
+              <label class="xu_field">
+                <span>书名 *</span>
+                <input class="xu_input" type="text" name="xu_title" required data-xu-label="书名" placeholder="如：活着">
+              </label>
+              <label class="xu_field">
+                <span>副标题</span>
+                <input class="xu_input" type="text" name="xu_subtitle" placeholder="可留空">
+              </label>
+              <label class="xu_field">
+                <span>作者 *</span>
+                <input class="xu_input" type="text" name="xu_author" required data-xu-label="作者" placeholder="如：余华">
+              </label>
+              <label class="xu_field">
+                <span>出版社</span>
+                <input class="xu_input" type="text" name="xu_publisher" placeholder="如：作家出版社">
+              </label>
+              <label class="xu_field">
+                <span>出版日期</span>
+                <input class="xu_input" type="date" name="xu_publish_date">
+              </label>
+              <label class="xu_field">
+                <span>ISBN</span>
+                <input class="xu_input" type="text" name="xu_isbn" placeholder="13 位 ISBN">
+              </label>
+              <label class="xu_field">
+                <span>分类</span>
+                <select class="xu_input xu_select" name="xu_category_id">
+                  <option value="">请选择分类</option>
+                </select>
+              </label>
+              <label class="xu_field">
+                <span>封面地址 *</span>
+                <input class="xu_input" type="text" name="xu_cover" required data-xu-label="封面" placeholder="images/books/xu_book_01.svg">
+              </label>
+              <label class="xu_field">
+                <span>评分（0-10）</span>
+                <input class="xu_input" type="number" name="xu_rating" min="0" max="10" step="0.1">
+              </label>
+              <label class="xu_field">
+                <span>评价人数</span>
+                <input class="xu_input" type="number" name="xu_rating_count" min="0" step="1">
+              </label>
+              <label class="xu_field">
+                <span>价格（元）</span>
+                <input class="xu_input" type="number" name="xu_price" min="0" step="0.01">
+              </label>
+              <label class="xu_field">
+                <span>状态</span>
+                <select class="xu_input xu_select" name="xu_status">
+                  <option value="on">上架</option>
+                  <option value="off">下架</option>
+                </select>
+              </label>
+              <label class="xu_field xu_field_full">
+                <span>标签（英文逗号分隔）</span>
+                <input class="xu_input" type="text" name="xu_tags" placeholder="当代文学,人生,经典">
+              </label>
+              <label class="xu_field xu_field_full">
+                <span>内容简介 *</span>
+                <textarea class="xu_input xu_textarea" name="xu_summary" rows="3" required data-xu-label="摘要"></textarea>
+              </label>
+              <label class="xu_field xu_field_full">
+                <span>详细内容 *</span>
+                <textarea class="xu_input xu_textarea" name="xu_detail" rows="4" required data-xu-label="详情"></textarea>
+              </label>
+            </div>
+            <div class="xu_form_error" data-xu-form-error></div>
+            <footer class="xu_modal_foot">
+              <button type="button" class="xu_btn" data-xu-modal-close>取消</button>
+              <button type="submit" class="xu_btn xu_btn_primary" data-xu-submit>保存</button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/xu_api.js"></script>
+  <script src="../js/xu_common.js"></script>
+  <script src="../js/xu_admin.js"></script>
+</body>
+</html>
