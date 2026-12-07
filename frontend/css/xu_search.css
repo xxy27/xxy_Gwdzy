@@ -1,0 +1,344 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ========== 顶部大搜索框 ========== */
+.xu_search_hero {
+  margin-bottom: 18px;
+}
+
+.xu_search_big {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e4e4e4;
+  background: #fbfbf7;
+}
+
+.xu_search_big input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #dddddd;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--xu_text);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.xu_search_big input:focus {
+  border-color: var(--xu_link);
+  box-shadow: 0 0 0 3px rgba(51, 119, 189, .08);
+}
+
+.xu_search_big .xu_btn {
+  height: 42px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+
+.xu_search_tip {
+  margin-top: 8px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+/* ========== 筛选条 ========== */
+.xu_search_filter .xu_select {
+  height: 32px;
+  font-size: 13px;
+}
+
+.xu_search_label_gap {
+  margin-left: 12px;
+}
+
+/* ========== 结果统计 ========== */
+.xu_search_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+}
+
+.xu_search_head_count {
+  color: var(--xu_text_soft);
+  font-size: 13px;
+}
+
+.xu_search_head_count strong {
+  color: var(--xu_text);
+  font-weight: 600;
+}
+
+/* ========== 结果列表 ========== */
+.xu_search_list .xu_book_row {
+  padding: 18px 12px;
+  margin: 0 -12px;
+  transition: background .2s ease;
+}
+
+.xu_search_list .xu_book_row:first-child {
+  padding-top: 18px;
+}
+
+.xu_search_list .xu_book_row:hover {
+  background: #fafafa;
+}
+
+.xu_search_list .xu_book_row:last-child {
+  border-bottom: 0;
+}
+
+/* ========== 空结果 / 错误态补充 ========== */
+.xu_search_empty {
+  padding-top: 44px;
+}
+
+.xu_search_empty_hot {
+  max-width: 460px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.xu_search_empty_hot p {
+  margin: 14px 0 8px;
+  color: var(--xu_text_soft);
+  font-size: 13px;
+}
+
+.xu_search_empty_hot .xu_side_tags {
+  justify-content: flex-start;
+}
+
+/* ========== AI 荐书 ========== */
+.xu_ai_box {
+  margin-top: 30px;
+  padding: 16px;
+  border: 1px solid #e4e4e4;
+  background: #fffefa;
+}
+
+.xu_ai_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--xu_line);
+}
+
+.xu_ai_title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xu_text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.xu_ai_title .xu_icon {
+  color: var(--xu_price);
+}
+
+.xu_ai_badge {
+  padding: 0 6px;
+  border: 1px solid var(--xu_green_border);
+  border-radius: 2px;
+  background: var(--xu_green_bg);
+  color: var(--xu_green);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.xu_ai_idle,
+.xu_ai_loading,
+.xu_ai_error {
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.xu_ai_loading {
+  color: var(--xu_link);
+}
+
+.xu_ai_error {
+  color: var(--xu_error);
+}
+
+.xu_ai_reason {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #f7f7f2;
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.xu_ai_source {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 7px;
+  border: 1px solid #dddddd;
+  border-radius: 2px;
+  background: #ffffff;
+  color: var(--xu_muted);
+  font-size: 11px;
+}
+
+.xu_ai_cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.xu_ai_card {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #eeeeee;
+  background: #ffffff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.xu_ai_card:hover {
+  border-color: #d8d8d8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  text-decoration: none;
+}
+
+.xu_ai_cover {
+  width: 56px;
+  height: 78px;
+  flex: none;
+  object-fit: cover;
+  border: 1px solid var(--xu_line);
+  background: #fafafa;
+}
+
+.xu_ai_card_body {
+  min-width: 0;
+}
+
+.xu_ai_card_title {
+  color: var(--xu_link);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.xu_ai_card_author {
+  margin-top: 2px;
+  color: var(--xu_text_soft);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xu_ai_card_rating {
+  margin-top: 4px;
+  color: var(--xu_price);
+  font-size: 12px;
+}
+
+.xu_ai_card_rating .xu_rating_num {
+  margin-left: 4px;
+}
+
+/* AI 加载骨架 */
+.xu_ai_cover_sk {
+  width: 56px;
+  height: 78px;
+  flex: none;
+}
+
+.xu_ai_sk_lines {
+  flex: 1;
+  padding-top: 4px;
+}
+
+.xu_ai_sk_lines span {
+  display: block;
+  height: 11px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+.xu_ai_sk_lines span:nth-child(1) { width: 72%; }
+.xu_ai_sk_lines span:nth-child(2) { width: 48%; }
+.xu_ai_sk_lines span:nth-child(3) { width: 64%; }
+
+.xu_ai_cover_sk,
+.xu_ai_sk_lines span {
+  background: linear-gradient(90deg, #f1f1f1 25%, #fafafa 50%, #f1f1f1 75%);
+  background-size: 200% 100%;
+  animation: xu_sk_shimmer 1.2s infinite;
+}
+
+/* ========== 侧栏 ========== */
+.xu_search_side_head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--xu_line);
+  margin-bottom: 12px;
+}
+
+.xu_search_side_head .xu_side_title {
+  border-bottom: 0;
+  padding-bottom: 8px;
+  margin-bottom: 0;
+}
+
+.xu_search_clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--xu_muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xu_search_clear:hover {
+  color: var(--xu_link);
+}
+
+.xu_search_his {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xu_search_his a {
+  padding: 3px 9px;
+  background: #f5f5f5;
+  color: #336699;
+  font-size: 13px;
+}
+
+.xu_search_his a:hover {
+  background: var(--xu_green_bg);
+  color: var(--xu_green);
+  text-decoration: none;
+}
+
+.xu_search_his_empty {
+  color: var(--xu_muted);
+  font-size: 12px;
+}

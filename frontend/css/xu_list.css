@@ -3,122 +3,119 @@
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-/* ---------- 页面标题 ---------- */
-.xu_page-head {
+/* ========== 列表页标题 ========== */
+.xu_list_title {
+  margin: 2px 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--xu_title);
+}
+
+/* ========== 筛选条 ========== */
+.xu_list_filter_items {
+  flex: 1;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 16px 0 0;
-}
-.xu_page-title { font-size: 24px; font-weight: 700; line-height: 1.4; }
-.xu_page-desc { margin-top: 4px; color: var(--xu_muted); font-size: 13px; }
-.xu_page-head .xu_list-summary { margin: 0 0 2px; }
-.xu_list-summary strong { color: var(--xu_green); font-size: 15px; }
-
-/* ---------- 筛选栏与加载 ---------- */
-.xu_filter { margin-top: 16px; }
-.xu_list-loading {
-  margin-top: 20px;
-  padding: 60px 0;
-  background: #fff;
-  border: 1px solid var(--xu_line);
-  border-radius: var(--xu_radius);
-  color: var(--xu_muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-/* ---------- 侧栏 ---------- */
-.xu_side-block + .xu_side-block { margin-top: 16px; }
-.xu_side-text { color: var(--xu_ink_soft); font-size: 13px; line-height: 1.8; }
-.xu_tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
-.xu_tag-cloud__item {
-  padding: 3px 10px;
-  border-radius: 12px;
-  background: var(--xu_green_soft);
-  color: var(--xu_green_dark);
-  font-size: 12px;
-  transition: background .2s ease, color .2s ease;
-}
-.xu_tag-cloud__item:hover { background: var(--xu_green); color: #fff; }
-
-/* ---------- 搜索页 ---------- */
-.xu_search-hero { padding: 26px 0 4px; }
-.xu_search-history {
-  display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
-  color: var(--xu_muted);
-  font-size: 13px;
-}
-.xu_search-history__label { flex: none; }
-.xu_search-history .xu_history { margin-top: 0; }
-.xu_history-clear {
-  height: 26px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--xu_muted);
-  font-size: 12px;
-}
-.xu_history-clear:hover { color: var(--xu_danger); }
-.xu_search-hint {
-  margin-top: 18px;
-  padding: 24px;
-  background: #fff;
-  border: 1px dashed var(--xu_line);
-  border-radius: var(--xu_radius);
-  color: var(--xu_muted);
-  font-size: 13px;
-  text-align: center;
+  gap: 2px 0;
+  align-items: baseline;
 }
 
-/* ---------- AI 荐书 ---------- */
-.xu_ai-rec { margin-top: 4px; }
-.xu_ai-rec__item {
-  display: flex;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--xu_line);
+.xu_list_filter_items .xu_filter_item {
+  margin-right: 6px;
 }
-.xu_ai-rec__item:last-child { border-bottom: 0; }
-.xu_ai-rec__cover {
+
+/* ========== 列表卡片微动效 ========== */
+#xuListHolder .xu_book_row {
+  padding-left: 8px;
+  padding-right: 8px;
+  margin: 0 -8px;
+  transition: background-color .2s ease;
+}
+
+#xuListHolder .xu_book_row:hover {
+  background: #FCFBF7;
+}
+
+#xuListHolder .xu_book_title a {
+  transition: color .2s ease;
+}
+
+#xuListHolder .xu_book_title a:hover {
+  color: #2a5f96;
+  text-decoration: none;
+}
+
+/* ========== 侧栏分类 ========== */
+.xu_side_cats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 10px;
+}
+
+.xu_side_cat {
+  display: block;
+  padding: 3px 2px;
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.xu_side_cat:hover {
+  color: var(--xu_link);
+  background: #F5F5F5;
+  text-decoration: none;
+}
+
+.xu_side_cat.is_active {
+  color: var(--xu_green);
+  font-weight: 600;
+}
+
+/* ========== 侧栏高分榜 ========== */
+.xu_side_rank_item {
+  display: flex;
+  gap: 7px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  border-bottom: 1px dashed #f2f2f2;
+}
+
+.xu_side_rank_item:last-child {
+  border-bottom: 0;
+}
+
+.xu_side_rank_num {
   flex: none;
-  width: 46px;
-  height: 62px;
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--xu_green_soft);
+  width: 16px;
+  color: #bbbbbb;
+  font-style: italic;
 }
-.xu_ai-rec__main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+
+.xu_side_rank_item:nth-child(-n+3) .xu_side_rank_num {
+  color: var(--xu_price);
+  font-weight: 700;
+}
+
+.xu_side_rank_body {
   min-width: 0;
 }
-.xu_ai-rec__title {
+
+.xu_side_rank_title {
+  display: block;
+  color: var(--xu_link);
   overflow: hidden;
-  color: var(--xu_ink);
-  font-size: 13px;
-  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.xu_ai-rec__item:hover .xu_ai-rec__title { color: var(--xu_green); }
-.xu_ai-rec__meta { color: var(--xu_muted); font-size: 12px; }
-.xu_ai-reason {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 4px;
-  background: var(--xu_green_soft);
-  color: var(--xu_green_dark);
+
+.xu_side_rank_meta {
+  display: block;
+  color: var(--xu_muted);
   font-size: 12px;
-  line-height: 1.7;
 }
 
-/* ---------- 空状态按钮 ---------- */
-.xu_empty .xu_btn { margin-top: 14px; }
+/* ========== 空态补充 ========== */
+.xu_list_state .xu_state_actions {
+  margin-top: 4px;
+}

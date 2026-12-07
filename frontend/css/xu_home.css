@@ -3,377 +3,547 @@
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-/* ---------- 通用辅助 ---------- */
-.xu_sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* 首页固定 Canvas 背景位于最底层，页脚需要单独抬升层级 */
-body[data-xu-page="home"] #xuFooter {
-  position: relative;
-  z-index: 1;
-}
-
-/* ---------- 首页：轮播 ---------- */
-.xu_banner__slide {
-  visibility: hidden;
-  transition: opacity .5s ease, visibility 0s linear .5s;
-}
-.xu_banner__slide.xu_is-active {
-  visibility: visible;
-  transition: opacity .5s ease, visibility 0s linear 0s;
-}
-.xu_banner__slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(90deg, rgba(15, 42, 30, .58), rgba(15, 42, 30, .18) 52%, rgba(15, 42, 30, 0) 82%);
-  pointer-events: none;
-}
-.xu_banner__text {
-  z-index: 2;
-}
-.xu_banner__slide img {
-  z-index: 0;
-}
-
-/* ---------- 首页：骨架屏 ---------- */
-.xu_home-skl-card {
-  background: #fff;
-  border: 1px solid var(--xu_line);
-  border-radius: var(--xu_radius);
-  overflow: hidden;
-}
-.xu_home-skl-card__cover {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-}
-.xu_home-skl-line {
-  display: block;
-  height: 12px;
-  margin: 10px 12px 0;
-  border-radius: 6px;
-}
-.xu_home-skl-line--short {
-  width: 55%;
-}
-.xu_home-skl-card .xu_home-skl-line:last-child {
-  margin-bottom: 14px;
-}
-.xu_cat-skl {
-  height: 78px;
-  border-radius: var(--xu_radius);
-}
-.xu_home-skl-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 0;
-}
-.xu_home-skl-thumb {
-  flex: none;
-  width: 62px;
-  height: 84px;
-  border-radius: 4px;
-}
-.xu_home-skl-rows {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.xu_home-skl-row .xu_home-skl-line {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-/* ---------- 首页：空状态 ---------- */
-.xu_home-empty {
-  grid-column: 1 / -1;
-  padding: 28px 0;
-  color: var(--xu_muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-/* ---------- 首页：新书速递 ---------- */
-.xu_new-item__body {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.xu_new-item__meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 6px;
-  color: var(--xu_muted);
-  font-size: 12px;
-}
-.xu_new-item__meta .xu_rating {
-  font-size: 12px;
-}
-
-/* ---------- 首页：侧栏 ---------- */
-.xu_home-tags {
-  margin-top: 0;
-}
-.xu_home-about-card .xu_card__body p {
-  color: var(--xu_ink_soft);
-  font-size: 13px;
-  line-height: 1.8;
-}
-.xu_home-about-card .xu_btn {
-  margin-top: 12px;
-}
-
-/* ---------- 关于页 ---------- */
-.xu_about-page {
-  position: relative;
-  z-index: 1;
-  padding-top: 22px;
-}
-.xu_about-page [id] {
-  scroll-margin-top: 84px;
-}
-
-.xu_about-hero {
-  position: relative;
-  overflow: hidden;
-}
-.xu_about-hero::after {
-  content: "";
-  position: absolute;
-  right: -70px;
-  top: -80px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .08);
-  pointer-events: none;
-}
-.xu_about-hero .xu_about-hero__eyebrow {
+/* ========== 首页全局：1050px 版心、豆瓣配色 ========== */
+.xu_home_body {
   margin: 0;
-  color: rgba(255, 255, 255, .7);
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-.xu_about-hero h1 {
-  margin-top: 10px;
-}
-.xu_about-hero__actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 24px;
-}
-.xu_about-hero .xu_btn--primary {
-  background: #fff;
-  border-color: #fff;
-  color: var(--xu_green_dark);
-}
-.xu_about-hero .xu_btn--primary:hover {
-  background: var(--xu_green_soft);
-  border-color: var(--xu_green_soft);
-  color: var(--xu_green_dark);
-}
-.xu_about-hero .xu_btn--ghost {
-  background: rgba(255, 255, 255, .12);
-  border-color: rgba(255, 255, 255, .55);
-  color: #fff;
-}
-.xu_about-hero .xu_btn--ghost:hover {
-  background: rgba(255, 255, 255, .22);
-  color: #fff;
-}
-.xu_about-hero__meta {
-  display: flex;
-  gap: 36px;
-  margin-top: 26px;
-}
-.xu_about-hero__meta strong {
-  display: block;
-  font-size: 22px;
-  line-height: 1.2;
-}
-.xu_about-hero__meta span {
-  color: rgba(255, 255, 255, .72);
-  font-size: 12px;
-}
-
-.xu_about-text p {
-  color: var(--xu_ink_soft);
-  line-height: 1.9;
-}
-.xu_about-text p + p {
-  margin-top: 10px;
-}
-
-.xu_tech-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-.xu_tech-card {
-  padding: 22px 18px;
-  background: #fff;
-  border: 1px solid var(--xu_line);
-  border-radius: 8px;
-  box-shadow: var(--xu_shadow);
-  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
-}
-.xu_tech-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--xu_shadow_hover);
-  border-color: #dfe9e3;
-}
-.xu_tech-card__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  background: var(--xu_green_soft);
-  color: var(--xu_green);
-  font-size: 22px;
-}
-.xu_tech-card h3 {
-  margin-bottom: 6px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.xu_tech-card p {
-  color: var(--xu_ink_soft);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.xu_feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px 20px;
-}
-.xu_feature-item {
-  display: flex;
-  gap: 10px;
-  padding: 14px 16px;
-  background: #fff;
-  border: 1px solid var(--xu_line);
-  border-radius: var(--xu_radius);
-}
-.xu_feature-item > .xu-icon {
-  flex: none;
-  margin-top: 3px;
-  color: var(--xu_green);
-}
-.xu_feature-item strong {
-  display: block;
+  padding: 0;
+  min-width: 1100px;
+  background-color: #ffffff;
+  color: #333333;
   font-size: 14px;
-  font-weight: 600;
-}
-.xu_feature-item span {
-  display: block;
-  margin-top: 2px;
-  color: var(--xu_muted);
-  font-size: 12px;
+  line-height: 1.7;
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
 }
 
-.xu_faq {
-  padding: 4px 22px;
-}
-.xu_faq-q:hover {
-  color: var(--xu_green);
-}
-.xu_faq-a p {
-  line-height: 1.85;
+.xu_home_body * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.xu_dev-card {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 26px;
+.xu_home_body a {
+  text-decoration: none;
+  color: #333;
 }
-.xu_dev-avatar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: linear-gradient(140deg, var(--xu_green), #8fc7a8);
-  color: #fff;
-  font-size: 30px;
-  font-weight: 700;
+
+.xu_home_body ul {
+  list-style: none;
 }
-.xu_dev-main {
-  flex: 1 1 auto;
+
+.xu_home_layout {
+  width: 1050px;
+  margin: 0 auto;
+  display: flex;
+  gap: 30px;
+}
+
+.xu_home_main {
+  flex: 1;
   min-width: 0;
 }
-.xu_dev-name {
-  font-size: 20px;
-  font-weight: 600;
-}
-.xu_dev-role {
-  margin-top: 2px;
-  color: var(--xu_muted);
-  font-size: 13px;
-}
-.xu_dev-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 30px;
-  margin-top: 12px;
-  color: var(--xu_ink_soft);
-  font-size: 13px;
-}
-.xu_dev-meta li span {
-  margin-right: 6px;
-  color: var(--xu_muted);
-}
-.xu_dev-card .xu_btn {
-  flex: none;
-  margin-left: auto;
+
+.xu_home_aside {
+  width: 315px;
+  flex-shrink: 0;
+  position: relative;
+  left: -52px;
 }
 
-/* ---------- 首页页面入口 ---------- */
-.xu_home-links {
+/* ========== 模块 1：顶部深灰导航 ========== */
+.xu_home_topnav {
+  background-color: #575757;
+  width: 100%;
+}
+
+.xu_home_topnav .xu_home_inner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
 }
-.xu_home-links a {
-  padding: 8px 16px;
-  border: 1px solid var(--xu_line);
-  border-radius: 18px;
-  background: #fff;
-  color: var(--xu_ink_soft);
-  font-size: 13px;
-  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+
+.xu_home_topnav ul {
+  font-size: 12px;
+  display: flex;
+  gap: 24px;
+  padding: 6px 16px;
 }
-.xu_home-links a:hover {
-  color: var(--xu_green);
-  border-color: var(--xu_green);
+
+.xu_home_topnav a {
+  color: #DCDCDC;
+}
+
+.xu_home_topnav a:hover {
+  color: #ffffff;
+}
+
+.xu_home_topuser {
+  margin-left: auto;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #DCDCDC;
+}
+
+.xu_home_topuser a {
+  color: #DCDCDC;
+}
+
+.xu_home_topuser a:hover {
+  color: #ffffff;
+}
+
+.xu_home_topuser .xu_home_user_name {
+  color: #ffffff;
+}
+
+/* ========== 品牌区 + 搜索框 ========== */
+.xu_home_brand {
+  background: #F6F6F1;
+  width: 100%;
+  position: relative;
+}
+
+.xu_home_brand::after {
+  content: "";
+  position: absolute;
+  top: 75px;
+  left: 0;
+  width: 100%;
+  height: 0.3px;
+  background: #e5e5e5;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.xu_home_brand .xu_home_inner {
+  width: calc(100% - 32px);
+  max-width: 1050px;
+  height: 88px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  position: relative;
+}
+
+.xu_home_brand h1 {
+  font-size: 29px;
+  font-weight: 500;
+  color: #5A432D;
+  white-space: nowrap;
+  position: relative;
+  top: -10px;
+}
+
+.xu_home_brand h1 a {
+  color: #5A432D;
+}
+
+.xu_home_search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  top: -4px;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .16);
+}
+
+.xu_home_search_input {
+  width: 485px;
+  height: 31px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px 0 0 4px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  color: #333;
+}
+
+.xu_home_search_btn {
+  height: 31px;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: #f0f0ea;
+}
+
+.xu_home_search_btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .16);
+}
+
+.xu_home_annual {
+  position: absolute;
+  top: 36px;
+  right: -45px;
+  width: 205px;
+  z-index: 1;
+}
+
+.xu_home_annual img {
+  display: block;
+  width: 90%;
+  height: auto;
+}
+
+/* ========== 次级导航 ========== */
+.xu_home_subnav {
+  width: 100%;
+  background: #F6F6F1;
+  padding-bottom: 12px;
+}
+
+.xu_home_subnav .xu_home_inner {
+  width: calc(100% - 32px);
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.xu_home_subnav ul {
+  display: flex;
+  gap: 28px;
+}
+
+.xu_home_subnav a {
+  color: #614E3C;
+  font-size: 14px;
+}
+
+.xu_home_subnav a:hover {
+  color: #3377BD;
+}
+
+/* ========== 通用栏目标题 ========== */
+.xu_home_sec {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #eee;
+}
+
+.xu_home_sec h2 {
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.xu_home_sec .xu_home_more {
+  margin-left: auto;
+  color: #0066cc;
+  font-size: 12px;
+}
+
+/* ========== 模块 2：新书速递 ========== */
+.xu_home_newbook {
+  width: 88%;
+  margin: 30px 0;
+}
+
+.xu_home_cards {
+  display: flex;
+  gap: 48px;
+  margin-bottom: 20px;
+}
+
+.xu_home_card {
+  width: 96px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.xu_home_card:hover {
   transform: translateY(-2px);
 }
 
-/* ---------- 减弱动效偏好 ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .xu_banner__slide {
-    transition: none;
-  }
-  .xu_banner__dot.xu_is-active {
-    animation: none;
-  }
-  .xu_faq-a {
-    transition: none;
-  }
+.xu_home_card img {
+  width: 120px;
+  height: 180px;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border: 1px solid #eee;
+  transition: box-shadow 0.2s ease;
+}
+
+.xu_home_card:hover img {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .16);
+}
+
+.xu_home_card p {
+  line-height: 1.5;
+  color: #3377BD;
+}
+
+.xu_home_card .xu_home_author {
+  color: #333333;
+  font-size: 12px;
+}
+
+/* ========== 模块 3：图书资讯 ========== */
+.xu_home_news {
+  width: 88%;
+  margin: 40px 0;
+}
+
+.xu_home_news_item {
+  display: flex;
+  gap: 16px;
+  background: #fff;
+  padding: 16px;
+  border: 1px solid #e4e4e4;
+}
+
+.xu_home_news_item img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.xu_home_news_text {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_home_news_text h3 {
+  font-size: 16px;
+  padding: 7px 4px;
+  font-weight: normal;
+  color: #3377BD;
+}
+
+.xu_home_news_text .xu_home_source {
+  color: #AAAAAA;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+.xu_home_news_text p {
+  color: #494949;
+  line-height: 1.6;
+  font-size: 13px;
+  padding: 7px 4px;
+}
+
+/* ========== 模块 4：热门电子图书 ========== */
+.xu_home_ebook {
+  width: 88%;
+  margin: 40px 0;
+}
+
+.xu_home_ebook_cards {
+  display: flex;
+  gap: 22px;
+}
+
+.xu_home_ebook_card {
+  width: 140px;
+  transition: transform 0.2s ease;
+}
+
+.xu_home_ebook_card:hover {
+  transform: translateY(-2px);
+}
+
+.xu_home_ebook_card img {
+  width: 110px;
+  height: 165px;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border: 1px solid #eee;
+}
+
+.xu_home_ebook_card p {
+  line-height: 1.5;
+  color: #3377BD;
+}
+
+.xu_home_ebook_card .xu_home_price {
+  color: #ff9900;
+  font-size: 12px;
+}
+
+/* ========== 模块 5：每月热门图书榜（两列网格） ========== */
+.xu_home_month {
+  width: 88%;
+  margin: 40px 0;
+}
+
+.xu_home_rank_list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 20px;
+}
+
+.xu_home_rank_row {
+  display: flex;
+  gap: 16px;
+  transition: transform 0.2s ease;
+}
+
+.xu_home_rank_row:hover {
+  transform: translateY(-2px);
+}
+
+.xu_home_rank_num {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #DAF6D7;
+  border-radius: 3px;
+  background: #E9F6E4;
+  color: #008025;
+  font-size: 10px;
+  line-height: 2;
+  flex-shrink: 0;
+}
+
+.xu_home_rank_row img {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid #eee;
+}
+
+.xu_home_rank_info {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_home_rank_info .xu_home_book_name {
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: #3377BD;
+  line-height: 1.45;
+}
+
+.xu_home_rank_info .xu_home_star {
+  color: #ff9900;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.xu_home_rank_info .xu_home_author {
+  color: #111111;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.xu_home_rank_info .xu_home_tag {
+  display: inline-block;
+  background: #f3f3f3;
+  padding: 4px 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #555;
+  border-radius: 4px;
+}
+
+/* ========== 右侧边栏 ========== */
+.xu_home_aside .xu_home_side_block {
+  margin-bottom: 30px;
+}
+
+.xu_home_aside .xu_home_side_title {
+  font-size: 17px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  padding-top: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.xu_home_tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xu_home_tags a {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #F5F5F5;
+  font-size: 13px;
+  color: #336699;
+}
+
+.xu_home_tags a:hover {
+  background: #E9F6E4;
+  color: #008025;
+}
+
+.xu_home_best_item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.xu_home_best_book {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_home_best_num {
+  margin-right: 6px;
+  color: #111;
+}
+
+.xu_home_best_title {
+  color: #3377BD;
+  font-size: 14px;
+}
+
+.xu_home_best_author {
+  display: block;
+  margin-top: 2px;
+  margin-left: 17px;
+  color: #666666;
+  font-size: 13px;
+}
+
+.xu_home_buy_link {
+  color: #999999;
+  white-space: nowrap;
+}
+
+.xu_home_buy_link:hover {
+  color: #3377BD;
+}
+
+/* ========== 加载占位 ========== */
+.xu_home_skeleton {
+  display: flex;
+  gap: 48px;
+  margin-bottom: 20px;
+}
+
+.xu_home_sk_card {
+  width: 120px;
+  height: 180px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f1f1f1 25%, #fafafa 50%, #f1f1f1 75%);
+  background-size: 200% 100%;
+  animation: xu_home_shimmer 1.2s infinite;
+}
+
+@keyframes xu_home_shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.xu_home_empty {
+  padding: 24px;
+  color: #999;
+  font-size: 13px;
+  text-align: center;
+  border: 1px dashed #e4e4e4;
 }

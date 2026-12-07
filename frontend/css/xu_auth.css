@@ -3,136 +3,409 @@
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-/* ---------- 登录 / 注册 ---------- */
-.xu_auth-brand {
+/* ========== 登录 / 注册 页面 ========== */
+.xu_auth_page {
+  padding: 36px 0 16px;
+}
+
+.xu_auth_card {
+  width: 900px;
+  min-height: 524px;
+  margin: 0 auto;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #fff;
+  border: 1px solid var(--xu_card_line);
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .08);
+  overflow: hidden;
 }
-.xu_auth-brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
-  font-size: 18px;
+
+/* ---------- 左侧品牌区 ---------- */
+.xu_auth_brand {
+  position: relative;
+  flex: none;
+  width: 342px;
+  padding: 38px 30px 30px;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(155deg, #0a4527 0%, #0d6636 46%, #2f8a3d 100%);
 }
-.xu_auth-aside__body h2 { font-size: 26px; line-height: 1.45; }
-.xu_auth-aside__list {
+
+.xu_auth_canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xu_auth_brand_inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 22px;
-  color: rgba(255, 255, 255, .82);
-  font-size: 13px;
+  height: 100%;
+  min-height: 456px;
 }
-.xu_auth-aside__list li { display: flex; align-items: center; gap: 8px; }
-.xu_auth-aside__list .xu-icon { flex: none; color: #bfe3d1; }
 
-.xu_auth-card--single {
-  display: block;
-  width: 480px;
-  min-height: 0;
+.xu_auth_logo {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #ffffff;
 }
-.xu_auth-card--single .xu_auth-main { padding: 32px 40px 30px; }
-.xu_auth-brand-row {
+
+.xu_auth_logo:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.xu_auth_slogan {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, .84);
+}
+
+.xu_auth_illustration {
+  margin-top: 30px;
+  height: 172px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 0 40px rgba(255, 255, 255, .08);
+}
+
+.xu_auth_illo_title {
+  font-size: 19px;
+  letter-spacing: 3px;
+}
+
+.xu_auth_illo_sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, .86);
+}
+
+.xu_auth_points {
+  margin-top: auto;
+  padding-top: 22px;
+  font-size: 12px;
+  line-height: 2.1;
+  color: rgba(255, 255, 255, .82);
+}
+
+.xu_auth_points li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.xu_auth_points li::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .75);
+}
+
+/* ---------- 右侧表单区 ---------- */
+.xu_auth_form_col {
+  flex: 1;
+  min-width: 0;
+  padding: 38px 48px 30px;
+}
+
+.xu_auth_logged_tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--xu_green_border);
+  border-radius: 3px;
+  background: var(--xu_green_bg);
+  color: var(--xu_green);
+  font-size: 12px;
+}
+
+.xu_auth_logged_tip[hidden] {
+  display: none;
+}
+
+.xu_auth_logged_tip a {
+  margin-left: auto;
+  color: var(--xu_green);
+  white-space: nowrap;
+}
+
+.xu_auth_logged_tip strong {
+  font-weight: 600;
+}
+
+.xu_auth_form_head {
+  margin-bottom: 20px;
+}
+
+.xu_auth_form_head h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--xu_title);
+}
+
+.xu_auth_form_head p {
+  margin-top: 4px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_auth_form_error {
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border: 1px solid #f1cfc9;
+  border-radius: 3px;
+  background: #fdf1ef;
+  color: var(--xu_error);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.xu_auth_form_error[hidden] {
+  display: none;
+}
+
+.xu_auth_form .xu_field {
+  margin-bottom: 14px;
+}
+
+.xu_auth_input {
+  width: 100%;
+  height: 38px;
+}
+
+.xu_auth_form .xu_input.is_error {
+  border-color: var(--xu_error);
+}
+
+.xu_auth_form .xu_field_error:empty {
+  display: none;
+}
+
+/* 密码显示切换 */
+.xu_auth_pwd {
+  position: relative;
+}
+
+.xu_auth_pwd .xu_auth_input {
+  padding-right: 42px;
+}
+
+.xu_auth_eye {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #999999;
+  font-size: 16px;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+
+.xu_auth_eye:hover {
+  background: #f3f3f3;
+  color: var(--xu_green);
+}
+
+.xu_auth_eye.is_active {
+  color: var(--xu_green);
+}
+
+/* 验证码 */
+.xu_auth_captcha {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
 }
-.xu_auth-brand-row img { width: 28px; height: 28px; }
-.xu_auth-brand-row span { font-size: 16px; font-weight: 700; letter-spacing: 1px; color: var(--xu_green_dark); }
 
-.xu_auth-alert {
-  display: none;
-  padding: 9px 12px;
-  border: 1px solid #f3c9c3;
-  border-radius: 4px;
-  background: #fdf0ee;
-  color: var(--xu_danger);
-  font-size: 13px;
-  line-height: 1.6;
+.xu_auth_captcha .xu_auth_input {
+  flex: 1;
+  min-width: 0;
 }
-.xu_auth-alert.xu_is-show { display: block; }
 
-.xu_auth-row {
+.xu_auth_captcha_canvas {
+  flex: none;
+  width: 132px;
+  height: 40px;
+  border: 1px solid #dddddd;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #f4f8f3;
+}
+
+.xu_auth_refresh {
+  flex: none;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* 记住邮箱 / 辅助行 */
+.xu_auth_row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--xu_muted);
-  font-size: 13px;
+  margin: 2px 0 16px;
+  font-size: 12px;
 }
-.xu_auth-row a { color: var(--xu_green); }
-.xu_auth-row a:hover { color: var(--xu_green_dark); text-decoration: underline; }
 
-.xu_auth-terms { align-items: flex-start; line-height: 1.6; }
-.xu_auth-terms a { color: var(--xu_green); }
-.xu_auth-terms a:hover { text-decoration: underline; }
+.xu_auth_check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xu_text_soft);
+  font-size: 12px;
+  cursor: pointer;
+}
 
-.xu_strength-row { display: flex; align-items: center; gap: 10px; }
-.xu_strength-row .xu_strength { flex: 1 1 auto; }
-.xu_strength__label {
+.xu_auth_check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--xu_green);
+}
+
+.xu_auth_terms {
+  align-items: flex-start;
+  margin: 4px 0 4px;
+  line-height: 1.7;
+}
+
+.xu_auth_terms input {
+  margin-top: 3px;
+}
+
+.xu_auth_terms_hint {
+  min-height: 18px;
+  color: var(--xu_muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.xu_auth_terms_hint.is_error {
+  color: var(--xu_error);
+}
+
+/* 密码强度 */
+.xu_auth_strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.xu_auth_strength.is_empty {
+  visibility: hidden;
+}
+
+.xu_auth_strength_bars {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.xu_auth_strength_bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #eeeeee;
+  transition: background .25s ease;
+}
+
+.xu_auth_strength_text {
   flex: none;
-  width: 28px;
+  width: 34px;
   text-align: right;
   color: var(--xu_muted);
   font-size: 12px;
 }
-.xu_strength__label.xu_is-weak { color: var(--xu_danger); }
-.xu_strength__label.xu_is-medium { color: var(--xu_accent); }
-.xu_strength__label.xu_is-strong { color: var(--xu_green); }
 
-.xu_input-wrap__btn.xu_is-active { color: var(--xu_green); }
+.xu_auth_strength.is_weak .xu_auth_strength_text {
+  color: var(--xu_error);
+}
 
-/* ---------- 个人中心 ---------- */
-.xu_profile-page { padding-top: 26px; padding-bottom: 20px; }
-.xu_profile-email { color: var(--xu_muted); font-size: 13px; }
-.xu_profile-role {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: var(--xu_green_soft);
-  color: var(--xu_green_dark);
+.xu_auth_strength.is_mid .xu_auth_strength_text {
+  color: #b9770e;
+}
+
+.xu_auth_strength.is_strong .xu_auth_strength_text {
+  color: var(--xu_green);
+}
+
+.xu_auth_strength.is_weak .xu_auth_strength_bar:nth-child(1) {
+  background: var(--xu_error);
+}
+
+.xu_auth_strength.is_mid .xu_auth_strength_bar:nth-child(1),
+.xu_auth_strength.is_mid .xu_auth_strength_bar:nth-child(2) {
+  background: #e6a700;
+}
+
+.xu_auth_strength.is_strong .xu_auth_strength_bar {
+  background: var(--xu_green);
+}
+
+/* 提交按钮 */
+.xu_auth_submit {
+  width: 100%;
+  height: 40px;
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.xu_auth_extra {
+  margin-top: 14px;
+  color: var(--xu_muted);
   font-size: 12px;
+  text-align: center;
 }
-.xu_profile-head__actions { flex: none; margin-left: 20px; }
 
-.xu_profile-panel { margin-top: 18px; }
-
-.xu_profile-info { display: grid; grid-template-columns: 110px 1fr; row-gap: 14px; margin: 0; }
-.xu_profile-info dt { color: var(--xu_muted); font-size: 13px; }
-.xu_profile-info dd { margin: 0; color: var(--xu_ink); }
-
-.xu_profile-fav-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
-
-.xu_profile-review {
-  display: flex;
-  gap: 14px;
-  padding: 16px 0;
-  border-bottom: 1px dashed var(--xu_line);
+.xu_auth_extra a {
+  color: var(--xu_text_soft);
 }
-.xu_profile-review:last-child { border-bottom: 0; }
-.xu_profile-review__cover {
-  flex: none;
-  width: 56px;
-  height: 76px;
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--xu_green_soft);
-}
-.xu_profile-review__main { flex: 1 1 auto; min-width: 0; }
-.xu_profile-review__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.xu_profile-review__title { font-size: 15px; font-weight: 600; color: var(--xu_ink); }
-.xu_profile-review__title:hover { color: var(--xu_green); }
-.xu_profile-review__meta { margin-top: 2px; color: var(--xu_muted); font-size: 12px; }
-.xu_profile-review__content { margin-top: 6px; color: var(--xu_ink_soft); line-height: 1.8; }
 
-.xu_empty .xu_btn { margin-top: 14px; }
+/* 注册页高度适配 */
+.xu_auth_card.is_register {
+  min-height: 588px;
+}
+
+.xu_auth_card.is_register .xu_auth_brand_inner {
+  min-height: 520px;
+}
+
+.xu_auth_card.is_register .xu_auth_form_col {
+  padding-top: 30px;
+  padding-bottom: 24px;
+}
+
+.xu_auth_card.is_register .xu_auth_form_head {
+  margin-bottom: 16px;
+}

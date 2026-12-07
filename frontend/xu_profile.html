@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 · 豆瓣读书复刻 | 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./css/xu_profile.css">
+</head>
+<body class="xu_site">
+  <header class="xu_site_header">
+    <div class="xu_header_top">
+      <div class="xu_wrap">
+        <ul>
+          <li><a href="./index.html">豆瓣</a></li><li><a href="./index.html">读书</a></li>
+          <li><a href="#">电影</a></li><li><a href="#">音乐</a></li><li><a href="#">播客</a></li>
+          <li><a href="#">同城</a></li><li><a href="#">小组</a></li><li><a href="#">阅读</a></li>
+          <li><a href="#">FM</a></li><li><a href="#">时间</a></li><li><a href="#">豆品</a></li>
+        </ul>
+        <div class="xu_header_user" data-xu-user></div>
+      </div>
+    </div>
+    <div class="xu_header_brand">
+      <div class="xu_wrap">
+        <a class="xu_header_logo" href="./index.html">豆瓣读书</a>
+        <form class="xu_header_search">
+          <input type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书">
+          <button type="submit"><img src="./images/douban/search.png" alt="搜索"></button>
+        </form>
+        <a class="xu_header_annual" href="./xu_ranking.html"><img src="./images/douban/title.png" alt="2025年度读书榜单"></a>
+      </div>
+    </div>
+    <div class="xu_sub_nav">
+      <div class="xu_wrap">
+        <ul>
+          <li><a data-xu-nav href="./index.html">首页</a></li>
+          <li><a data-xu-nav href="./xu_list.html">图书</a></li>
+          <li><a data-xu-nav href="./xu_ranking.html">榜单</a></li>
+          <li><a data-xu-nav href="./xu_news.html">资讯</a></li>
+          <li><a data-xu-nav href="./xu_about.html">关于</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main class="xu_wrap">
+    <div class="xu_crumb">
+      <a href="./index.html">首页</a><span class="xu_crumb_sep">›</span><span>个人中心</span>
+    </div>
+    <div class="xu_profile_layout">
+      <aside class="xu_profile_side">
+        <div class="xu_profile_avatar_wrap">
+          <img class="xu_profile_avatar" id="xuProfileAvatar" src="./images/xu_avatar_default.svg" alt="用户头像">
+        </div>
+        <h1 class="xu_profile_nick" id="xuProfileNick">书友</h1>
+        <p class="xu_profile_email" id="xuProfileEmail"></p>
+        <span class="xu_profile_role" id="xuProfileRole">书友</span>
+        <p class="xu_profile_joined" id="xuProfileJoined">注册时间：—</p>
+        <p class="xu_profile_bio" id="xuProfileSideBio">还没有填写简介</p>
+        <div class="xu_profile_stats">
+          <a href="#favorites" data-xu-tab="favorites">
+            <strong id="xuFavCount">0</strong><span>收藏</span>
+          </a>
+          <a href="#reviews" data-xu-tab="reviews">
+            <strong id="xuReviewCount">0</strong><span>书评</span>
+          </a>
+        </div>
+        <button class="xu_btn xu_profile_logout" id="xuProfileLogout" type="button">退出登录</button>
+      </aside>
+
+      <section class="xu_profile_main">
+        <div class="xu_profile_tabs" role="tablist" aria-label="个人中心选项卡">
+          <button class="xu_profile_tab is_active" type="button" role="tab" aria-selected="true" data-xu-tab="profile">资料编辑</button>
+          <button class="xu_profile_tab" type="button" role="tab" aria-selected="false" data-xu-tab="favorites">我的收藏</button>
+          <button class="xu_profile_tab" type="button" role="tab" aria-selected="false" data-xu-tab="reviews">我的书评</button>
+        </div>
+
+        <div class="xu_profile_panels">
+          <div class="xu_profile_panel is_active" data-xu-panel="profile">
+            <form id="xuProfileForm" class="xu_profile_form" novalidate>
+              <div class="xu_field">
+                <label class="xu_field_label" for="xuProfileNickInput">昵称</label>
+                <input class="xu_input xu_profile_input" id="xuProfileNickInput" type="text" maxlength="20" placeholder="2-20 个字符">
+                <p class="xu_field_error" id="xuProfileNickError"></p>
+              </div>
+              <div class="xu_field">
+                <label class="xu_field_label" for="xuProfileBioInput">简介</label>
+                <textarea class="xu_textarea xu_profile_textarea" id="xuProfileBioInput" maxlength="200" placeholder="一句话介绍自己（0-200 字）"></textarea>
+                <p class="xu_profile_count"><span id="xuProfileBioCount">0</span> / 200</p>
+                <p class="xu_field_error" id="xuProfileBioError"></p>
+              </div>
+              <div class="xu_field">
+                <label class="xu_field_label" for="xuProfileAvatarInput">头像路径</label>
+                <div class="xu_profile_avatar_row">
+                  <img class="xu_profile_avatar_preview" id="xuProfileAvatarPreview" src="./images/xu_avatar_default.svg" alt="头像预览">
+                  <div class="xu_profile_avatar_field">
+                    <input class="xu_input xu_profile_input" id="xuProfileAvatarInput" type="text" placeholder="./images/xu_avatar_default.svg">
+                    <p class="xu_profile_hint">可填写本地图片路径，留空则使用默认头像</p>
+                  </div>
+                </div>
+                <p class="xu_field_error" id="xuProfileAvatarError"></p>
+              </div>
+              <button class="xu_btn xu_btn_primary xu_profile_save" id="xuProfileSave" type="submit">保存资料</button>
+            </form>
+          </div>
+
+          <div class="xu_profile_panel" data-xu-panel="favorites">
+            <div class="xu_profile_fav_list" id="xuFavList"></div>
+          </div>
+
+          <div class="xu_profile_panel" data-xu-panel="reviews">
+            <div class="xu_profile_review_list" id="xuReviewList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="xu_footer">
+    <div class="xu_wrap">
+      <div class="xu_footer_links">
+        <a href="./xu_pages.html">项目页面</a><a href="./xu_list.html">全部图书</a>
+        <a href="./xu_ranking.html">排行榜</a><a href="./xu_news.html">图书资讯</a>
+        <a href="./xu_about.html">关于本站</a>
+      </div>
+      <p>徐昕妤 · 24001010927 · 高级网页设计课程项目</p>
+      <p class="xu_footer_meta">技术栈：原生 HTML / CSS / JavaScript · Supabase · ECharts · DeepSeek ｜ © 2026 豆瓣读书复刻站，仅用于课程学习</p>
+    </div>
+  </footer>
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script src="./js/xu_profile.js"></script>
+</body>
+</html>

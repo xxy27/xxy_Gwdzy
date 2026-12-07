@@ -1,0 +1,251 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ========== 顶部简介 ========== */
+.xu_about_hero {
+  padding: 26px 28px;
+  border: 1px solid var(--xu_green_border);
+  border-radius: 4px;
+  background: linear-gradient(120deg, #f2faf0 0%, #eef7ea 58%, #f7fbf5 100%);
+}
+
+.xu_about_hero h1 {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: var(--xu_title);
+}
+
+.xu_about_hero p {
+  max-width: 880px;
+  margin-top: 8px;
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.xu_about_hero_meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: var(--xu_green);
+  font-size: 12px;
+}
+
+.xu_about_hero_meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--xu_green_border);
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+/* ========== 卡片 ========== */
+.xu_about_grid {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 20px;
+}
+
+.xu_about_grid .xu_about_card {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_about_card {
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--xu_card_line);
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.xu_about_grid .xu_about_card {
+  margin-top: 0;
+}
+
+.xu_about_card_title {
+  position: relative;
+  padding-left: 10px;
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--xu_text);
+}
+
+.xu_about_card_title::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--xu_green);
+}
+
+.xu_about_text {
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* ========== 项目信息 ========== */
+.xu_about_facts {
+  margin-top: 14px;
+  border-top: 1px dashed #ececec;
+}
+
+.xu_about_facts li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f1f1f1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.xu_about_facts li:last-child {
+  border-bottom: 0;
+}
+
+.xu_about_label {
+  flex: none;
+  width: 82px;
+  color: var(--xu_muted);
+}
+
+.xu_about_facts a {
+  word-break: break-all;
+}
+
+/* ========== 页面导航 ========== */
+.xu_about_nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 18px;
+}
+
+.xu_about_nav li {
+  padding: 8px 0;
+  border-bottom: 1px dashed #f1f1f1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.xu_about_nav a {
+  display: block;
+  font-weight: 600;
+}
+
+.xu_about_nav span {
+  display: block;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+/* ========== FAQ 手风琴 ========== */
+.xu_faq_list {
+  border-top: 1px solid var(--xu_line);
+}
+
+.xu_faq_item {
+  border-bottom: 1px solid var(--xu_line);
+}
+
+.xu_faq_q {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 13px 34px 13px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--xu_text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.xu_faq_q:hover {
+  color: var(--xu_green);
+}
+
+.xu_faq_q::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  color: var(--xu_muted);
+  font-size: 18px;
+  font-weight: 400;
+  transition: transform .25s ease, color .25s ease;
+}
+
+.xu_faq_item.is_open .xu_faq_q {
+  color: var(--xu_green);
+  font-weight: 600;
+}
+
+.xu_faq_item.is_open .xu_faq_q::after {
+  content: "−";
+  color: var(--xu_green);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.xu_faq_a {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .3s ease, opacity .3s ease;
+}
+
+.xu_faq_item.is_open .xu_faq_a {
+  opacity: 1;
+}
+
+.xu_faq_a_inner {
+  padding: 0 4px 14px;
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* ========== 开发者信息 ========== */
+.xu_about_dev_body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.xu_about_dev_avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--xu_card_line);
+  border-radius: 50%;
+  background: #f5f7f5;
+}
+
+.xu_about_dev_text {
+  color: var(--xu_text_soft);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.xu_about_dev_name {
+  color: var(--xu_text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.xu_about_dev_text a {
+  word-break: break-all;
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>搜索 · 豆瓣读书复刻 | 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./css/xu_search.css">
+</head>
+<body class="xu_site">
+  <header class="xu_site_header">
+    <div class="xu_header_top">
+      <div class="xu_wrap">
+        <ul>
+          <li><a href="./index.html">豆瓣</a></li><li><a href="./index.html">读书</a></li>
+          <li><a href="#">电影</a></li><li><a href="#">音乐</a></li><li><a href="#">播客</a></li>
+          <li><a href="#">同城</a></li><li><a href="#">小组</a></li><li><a href="#">阅读</a></li>
+          <li><a href="#">FM</a></li><li><a href="#">时间</a></li><li><a href="#">豆品</a></li>
+        </ul>
+        <div class="xu_header_user" data-xu-user></div>
+      </div>
+    </div>
+    <div class="xu_header_brand">
+      <div class="xu_wrap">
+        <a class="xu_header_logo" href="./index.html">豆瓣读书</a>
+        <form class="xu_header_search">
+          <input type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书">
+          <button type="submit"><img src="./images/douban/search.png" alt="搜索"></button>
+        </form>
+        <a class="xu_header_annual" href="./xu_ranking.html"><img src="./images/douban/title.png" alt="2025年度读书榜单"></a>
+      </div>
+    </div>
+    <div class="xu_sub_nav">
+      <div class="xu_wrap">
+        <ul>
+          <li><a data-xu-nav href="./index.html">首页</a></li>
+          <li><a data-xu-nav href="./xu_list.html">图书</a></li>
+          <li><a data-xu-nav href="./xu_ranking.html">榜单</a></li>
+          <li><a data-xu-nav href="./xu_news.html">资讯</a></li>
+          <li><a data-xu-nav href="./xu_about.html">关于</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main class="xu_wrap">
+    <div class="xu_crumb">
+      <a href="./index.html">首页</a><span class="xu_crumb_sep">›</span><span>搜索</span>
+    </div>
+    <div class="xu_layout">
+      <div class="xu_main_col">
+        <section class="xu_search_hero">
+          <form class="xu_search_big" id="xuSearchForm" action="./xu_search.html" method="get">
+            <input id="xuSearchInput" name="kw" type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书" autocomplete="off">
+            <button class="xu_btn xu_btn_primary" type="submit">搜索</button>
+          </form>
+          <p class="xu_search_tip">支持书名、作者、ISBN 搜索，按回车即可提交。</p>
+        </section>
+
+        <div class="xu_filter_bar xu_search_filter">
+          <div class="xu_filter_row">
+            <span class="xu_filter_label">分类</span>
+            <select class="xu_select" id="xuCategorySelect" aria-label="选择分类">
+              <option value="">全部分类</option>
+            </select>
+            <span class="xu_filter_label xu_search_label_gap">排序</span>
+            <select class="xu_select" id="xuSortSelect" aria-label="选择排序">
+              <option value="default">综合排序</option>
+              <option value="rating">评分最高</option>
+              <option value="price">价格最低</option>
+              <option value="views">最多浏览</option>
+              <option value="new">最新出版</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="xu_search_head">
+          <span class="xu_search_head_count" id="xuResultCount">输入关键词开始搜索</span>
+        </div>
+        <div class="xu_search_list" id="xuSearchList" aria-live="polite"></div>
+        <div class="xu_pager" id="xuSearchPager"></div>
+
+        <section class="xu_ai_box">
+          <div class="xu_ai_head">
+            <div class="xu_ai_title">
+              <svg class="xu_icon" aria-hidden="true"><use href="./images/xu_icons.svg#icon-star"></use></svg>
+              AI 荐书<span class="xu_ai_badge">Beta</span>
+            </div>
+            <button class="xu_btn xu_btn_small" type="button" id="xuAiBtn">AI 荐书</button>
+          </div>
+          <div class="xu_ai_body" id="xuAiBody">
+            <p class="xu_ai_idle">输入关键词后点击「AI 荐书」，让 AI 为你推荐 3-4 本合适的书。</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="xu_side_col">
+        <section class="xu_side_block">
+          <div class="xu_search_side_head">
+            <h2 class="xu_side_title">搜索历史</h2>
+            <button class="xu_search_clear" type="button" id="xuHistoryClear">清空历史</button>
+          </div>
+          <div class="xu_search_his" id="xuHistory"></div>
+        </section>
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">热门关键词</h2>
+          <div class="xu_search_his" id="xuHotKeywords"></div>
+        </section>
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">热门分类</h2>
+          <div class="xu_side_tags" id="xuSideCategories"></div>
+        </section>
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">搜索小贴士</h2>
+          <p class="xu_side_text">· 支持书名、作者关键词，例如「余华」「三体」。<br>· 可以先选择分类再输入关键词，结果更精准。<br>· 搜索记录只保存在本机浏览器，最多保留 8 条。</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="xu_footer">
+    <div class="xu_wrap">
+      <div class="xu_footer_links">
+        <a href="./xu_pages.html">项目页面</a><a href="./xu_list.html">全部图书</a>
+        <a href="./xu_ranking.html">排行榜</a><a href="./xu_news.html">图书资讯</a>
+        <a href="./xu_about.html">关于本站</a>
+      </div>
+      <p>徐昕妤 · 24001010927 · 高级网页设计课程项目</p>
+      <p class="xu_footer_meta">技术栈：原生 HTML / CSS / JavaScript · Supabase · ECharts · DeepSeek ｜ © 2026 豆瓣读书复刻站，仅用于课程学习</p>
+    </div>
+  </footer>
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script src="./js/xu_search.js"></script>
+</body>
+</html>

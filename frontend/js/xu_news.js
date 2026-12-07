@@ -1,264 +1,375 @@
 /*
   姓名：【徐昕妤】 | 学号：【24001010927】 |
-  时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-(function () {
+/**
+ * 图书资讯页：分类筛选、搜索防抖、置顶、分页、侧栏置顶/热门/分类导航。
+ * 排序说明：接口未提供排序参数，「阅读最多」仅对当前页数据做前端排序。
+ */
+(function (window, document) {
   "use strict";
 
-  var xu_url = "https://nmactivbehjrgkqwbeox.supabase.co";
-  var xu_key = "sb_publishable_M6OWyK-4Y1yPulhftryaEQ_PR6Qkos0";
-
-  var xu_el = {
-    list: document.getElementById("xuList"),
-    state: document.getElementById("xuState"),
-    stateText: document.getElementById("xuStateText"),
-    retry: document.getElementById("xuRetry"),
-    filters: document.getElementById("xuFilters"),
-    search: document.getElementById("xuSearch"),
-    sort: document.getElementById("xuSort"),
-    statTotal: document.getElementById("xuStatTotal"),
-    statCategory: document.getElementById("xuStatCategory"),
-    statViews: document.getElementById("xuStatViews")
+  var xu_size = 8;
+  var xu_all = [];
+  var xu_current = [];
+  var xu_feature_id = null;
+  var xu_categories = [];
+  var xu_timer = null;
+  var xu_state = {
+    page: 1,
+    category: "全部",
+    kw: "",
+    sort: "latest",
+    total: 0
   };
 
-  var xu_client = null;
-  var xu_news = [];
-  var xu_categories = [];
-  var xu_category = "全部";
-  var xu_keyword = "";
-  var xu_sort = "latest";
+  var xu_el = {
+    chips: document.getElementById("xuNewsChips"),
+    search: document.getElementById("xuNewsSearch"),
+    sort: document.getElementById("xuNewsSort"),
+    top: document.getElementById("xuNewsTop"),
+    list: document.getElementById("xuNewsList"),
+    pager: document.getElementById("xuNewsPager"),
+    pinned: document.getElementById("xuNewsPinned"),
+    hot: document.getElementById("xuNewsHot"),
+    catNav: document.getElementById("xuNewsCatNav")
+  };
 
-  function xu_pad(num) {
-    return num < 10 ? "0" + num : String(num);
+  function xu_escape(xu_value) {
+    return window.xu_escape_html(xu_value);
   }
 
-  function xu_escape_html(str) {
-    return String(str == null ? "" : str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function xu_format_time(value) {
-    if (!value) {
-      return "未知时间";
-    }
-    var xu_date = new Date(value);
-    if (isNaN(xu_date.getTime())) {
-      return String(value);
-    }
-    return (
-      xu_date.getFullYear() + "-" + xu_pad(xu_date.getMonth() + 1) + "-" + xu_pad(xu_date.getDate()) +
-      " " + xu_pad(xu_date.getHours()) + ":" + xu_pad(xu_date.getMinutes())
-    );
-  }
-
-  function xu_format_views(value) {
-    var xu_num = Number(value) || 0;
+  function xu_format_views(xu_value) {
+    var xu_num = Number(xu_value) || 0;
     if (xu_num >= 10000) {
       return (xu_num / 10000).toFixed(1) + " 万";
     }
     return String(xu_num);
   }
 
-  function xu_show_state(text, canRetry) {
-    xu_el.stateText.textContent = text;
-    xu_el.retry.hidden = !canRetry;
-    xu_el.state.hidden = false;
-    xu_el.list.innerHTML = "";
+  function xu_sync_url() {
+    var xu_query = window.xu_set_query({
+      category: xu_state.category === "全部" ? "" : xu_state.category,
+      kw: xu_state.kw,
+      sort: xu_state.sort === "hot" ? "hot" : "",
+      page: xu_state.page > 1 ? xu_state.page : ""
+    });
+    window.history.replaceState(null, "", xu_query);
   }
 
-  function xu_hide_state() {
-    xu_el.state.hidden = true;
+  /* ---------- 分类筛选 ---------- */
+  function xu_render_chips() {
+    var xu_html = '<button class="xu_news_chip' + (xu_state.category === "全部" ? " is_active" : "") +
+      '" type="button" data-xu-cat="全部">全部</button>';
+    xu_categories.forEach(function (xu_name) {
+      xu_html += '<button class="xu_news_chip' + (xu_state.category === xu_name ? " is_active" : "") +
+        '" type="button" data-xu-cat="' + xu_escape(xu_name) + '">' + xu_escape(xu_name) + "</button>";
+    });
+    xu_el.chips.innerHTML = xu_html;
   }
 
-  function xu_show_skeleton() {
-    xu_hide_state();
-    var xu_html = "";
-    for (var xu_i = 0; xu_i < 4; xu_i += 1) {
-      xu_html +=
-        '<div class="xu_skeleton">' +
-          '<div class="xu_skeleton_rank"></div>' +
-          '<div class="xu_skeleton_body">' +
-            '<div class="xu_skeleton_line"></div>' +
-            '<div class="xu_skeleton_line xu_skeleton_line_short"></div>' +
-            '<div class="xu_skeleton_line"></div>' +
-          "</div>" +
-        "</div>";
+  function xu_count_category(xu_name) {
+    var xu_count = 0;
+    xu_all.forEach(function (xu_item) {
+      if (xu_item.xu_category === xu_name) {
+        xu_count += 1;
+      }
+    });
+    return xu_count;
+  }
+
+  function xu_render_cat_nav() {
+    var xu_html = '<button class="' + (xu_state.category === "全部" ? "is_active" : "") +
+      '" type="button" data-xu-cat="全部"><span>全部资讯</span><span class="xu_news_cat_count">' +
+      xu_all.length + "</span></button>";
+    xu_categories.forEach(function (xu_name) {
+      xu_html += '<button class="' + (xu_state.category === xu_name ? "is_active" : "") +
+        '" type="button" data-xu-cat="' + xu_escape(xu_name) + '"><span>' + xu_escape(xu_name) +
+        '</span><span class="xu_news_cat_count">' + xu_count_category(xu_name) + "</span></button>";
+    });
+    xu_el.catNav.innerHTML = xu_html;
+  }
+
+  /* ---------- 列表渲染 ---------- */
+  function xu_meta_html(xu_item, xu_class) {
+    return '<div class="' + xu_class + '">' +
+      "<span>来源：" + xu_escape(xu_item.xu_source || "豆瓣读书") + "</span>" +
+      "<span>作者：" + xu_escape(xu_item.xu_author || "佚名") + "</span>" +
+      "<span>" + xu_escape(window.xu_format_date(xu_item.xu_published_at, true)) + "</span>" +
+      '<span><svg class="xu_icon xu_icon--sm" aria-hidden="true"><use href="./images/xu_icons.svg#icon-eye"></use></svg>' +
+        "阅读 " + xu_escape(xu_format_views(xu_item.xu_views)) + "</span>" +
+    "</div>";
+  }
+
+  function xu_item_html(xu_item) {
+    return '<article class="xu_news_item' + (xu_item.xu_is_top ? " is_top" : "") + '">' +
+      '<div class="xu_news_item_head">' +
+        (xu_item.xu_is_top ? '<span class="xu_news_badge">置顶</span>' : "") +
+        '<span class="xu_news_cat">' + xu_escape(xu_item.xu_category || "资讯") + "</span>" +
+      "</div>" +
+      '<h2 class="xu_news_item_title"><a href="#" data-xu-news>' + xu_escape(xu_item.xu_title) + "</a></h2>" +
+      '<p class="xu_news_item_summary">' + xu_escape(xu_item.xu_summary) + "</p>" +
+      xu_meta_html(xu_item, "xu_news_item_meta") +
+    "</article>";
+  }
+
+  function xu_render_feature() {
+    var xu_top = null;
+    for (var xu_i = 0; xu_i < xu_current.length; xu_i += 1) {
+      if (xu_current[xu_i].xu_is_top) {
+        xu_top = xu_current[xu_i];
+        break;
+      }
     }
-    xu_el.list.innerHTML = xu_html;
-  }
-
-  function xu_render_stats() {
-    var xu_total_views = xu_news.reduce(function (sum, item) {
-      return sum + (Number(item.xu_views) || 0);
-    }, 0);
-
-    xu_el.statTotal.textContent = xu_news.length;
-    xu_el.statCategory.textContent = xu_categories.length;
-    xu_el.statViews.textContent = xu_format_views(xu_total_views);
-  }
-
-  function xu_render_filters() {
-    var xu_html = '<button class="xu_filter' + (xu_category === "全部" ? " xu_filter_active" : "") +
-      '" type="button" data-category="全部">全部</button>';
-
-    xu_categories.forEach(function (name) {
-      xu_html += '<button class="xu_filter' + (xu_category === name ? " xu_filter_active" : "") +
-        '" type="button" data-category="' + xu_escape_html(name) + '">' + xu_escape_html(name) + "</button>";
-    });
-
-    xu_el.filters.innerHTML = xu_html;
-  }
-
-  function xu_get_visible_news() {
-    var xu_result = xu_news.filter(function (item) {
-      var xu_match_category = xu_category === "全部" || item.xu_category === xu_category;
-      if (!xu_match_category) {
-        return false;
-      }
-      if (!xu_keyword) {
-        return true;
-      }
-      var xu_text = [item.xu_title, item.xu_summary, item.xu_source, item.xu_author].join(" ").toLowerCase();
-      return xu_text.indexOf(xu_keyword) !== -1;
-    });
-
-    xu_result.sort(function (a, b) {
-      if (xu_sort === "hot") {
-        return (Number(b.xu_views) || 0) - (Number(a.xu_views) || 0);
-      }
-      if (Boolean(a.xu_is_top) !== Boolean(b.xu_is_top)) {
-        return a.xu_is_top ? -1 : 1;
-      }
-      return new Date(b.xu_published_at) - new Date(a.xu_published_at);
-    });
-
-    return xu_result;
+    xu_feature_id = xu_top ? xu_top.id : null;
+    if (!xu_top) {
+      xu_el.top.innerHTML = "";
+      return;
+    }
+    xu_el.top.innerHTML = '<article class="xu_news_feature">' +
+      '<div class="xu_news_feature_head">' +
+        '<span class="xu_news_badge">置顶</span>' +
+        '<span class="xu_news_cat">' + xu_escape(xu_top.xu_category || "资讯") + "</span>" +
+      "</div>" +
+      '<h2 class="xu_news_feature_title"><a href="#" data-xu-news>' + xu_escape(xu_top.xu_title) + "</a></h2>" +
+      '<p class="xu_news_item_summary">' + xu_escape(xu_top.xu_summary) + "</p>" +
+      xu_meta_html(xu_top, "xu_news_feature_meta") +
+    "</article>";
   }
 
   function xu_render_list() {
-    var xu_data = xu_get_visible_news();
-    xu_el.list.innerHTML = "";
-
-    if (xu_data.length === 0) {
-      xu_show_state("没有符合条件的新闻，试试其他关键词或分类。", false);
+    var xu_list = xu_current.filter(function (xu_item) {
+      return xu_item.id !== xu_feature_id;
+    });
+    if (xu_state.sort === "hot") {
+      xu_list = xu_list.slice().sort(function (xu_a, xu_b) {
+        return (Number(xu_b.xu_views) || 0) - (Number(xu_a.xu_views) || 0);
+      });
+    }
+    if (!xu_list.length) {
+      xu_el.list.innerHTML = '<p class="xu_news_note">' +
+        (xu_feature_id ? "本页暂无更多资讯，试试翻页或切换分类。" : "暂无符合条件的资讯。") + "</p>";
       return;
     }
-
-    xu_hide_state();
-
-    var xu_html = "";
-    xu_data.forEach(function (item, index) {
-      var xu_cat_index = xu_categories.indexOf(item.xu_category);
-      xu_html +=
-        '<article class="xu_news_card' + (item.xu_is_top ? " xu_news_card_top" : "") + '">' +
-          '<span class="xu_rank' + (index < 3 ? " xu_rank_hot" : "") + '">' + (index + 1) + "</span>" +
-          '<div class="xu_news_body">' +
-            '<div class="xu_news_head">' +
-              '<span class="xu_tag xu_tag_' + (xu_cat_index % 7) + '">' + xu_escape_html(item.xu_category) + "</span>" +
-              (item.xu_is_top ? '<span class="xu_pin">置顶</span>' : "") +
-            "</div>" +
-            '<h2 class="xu_news_title">' + xu_escape_html(item.xu_title) + "</h2>" +
-            '<p class="xu_news_summary">' + xu_escape_html(item.xu_summary) + "</p>" +
-            '<div class="xu_news_meta">' +
-              "<span>来源：" + xu_escape_html(item.xu_source) + "</span>" +
-              "<span>作者：" + xu_escape_html(item.xu_author) + "</span>" +
-              "<span>" + xu_escape_html(xu_format_time(item.xu_published_at)) + "</span>" +
-              "<span>阅读 " + xu_escape_html(xu_format_views(item.xu_views)) + "</span>" +
-            "</div>" +
-          "</div>" +
-        "</article>";
-    });
-
-    xu_el.list.innerHTML = xu_html;
+    xu_el.list.innerHTML = xu_list.map(xu_item_html).join("");
   }
 
-  function xu_apply_filters() {
-    xu_render_list();
+  function xu_news_skeleton(xu_count) {
+    var xu_html = '<div class="xu_skeleton">';
+    for (var xu_i = 0; xu_i < xu_count; xu_i += 1) {
+      xu_html += '<div class="xu_news_sk">' +
+        '<div class="xu_sk_line" style="width:24%"></div>' +
+        '<div class="xu_sk_line" style="width:82%"></div>' +
+        '<div class="xu_sk_line" style="width:64%"></div>' +
+        '<div class="xu_sk_line xu_sk_line_short"></div>' +
+      "</div>";
+    }
+    return xu_html + "</div>";
   }
 
-  function xu_collect_categories() {
-    var xu_seen = [];
-    xu_news.forEach(function (item) {
-      if (xu_seen.indexOf(item.xu_category) === -1) {
-        xu_seen.push(item.xu_category);
+  function xu_render_empty() {
+    xu_el.list.innerHTML = '<div class="xu_state">' +
+      '<img src="./images/xu_empty.svg" alt="暂无资讯">' +
+      '<p class="xu_state_text">没有找到相关资讯，换个关键词或分类试试。</p>' +
+      '<div class="xu_state_actions"><button class="xu_btn" type="button" data-xu-reset>清空筛选</button></div>' +
+      "</div>";
+    xu_el.pager.innerHTML = "";
+  }
+
+  function xu_render_error(xu_message) {
+    xu_el.list.innerHTML = '<div class="xu_state">' +
+      '<img src="./images/xu_empty.svg" alt="加载失败">' +
+      '<p class="xu_state_text">' + xu_escape(xu_message || "资讯加载失败，请稍后重试") + "</p>" +
+      '<div class="xu_state_actions"><button class="xu_btn" type="button" data-xu-retry>重新加载</button></div>' +
+      "</div>";
+    xu_el.pager.innerHTML = "";
+  }
+
+  /* ---------- 数据请求 ---------- */
+  function xu_load(xu_page) {
+    xu_state.page = Math.max(1, Number(xu_page) || 1);
+    xu_sync_url();
+    xu_el.top.innerHTML = "";
+    xu_el.list.innerHTML = xu_news_skeleton(4);
+    xu_el.pager.innerHTML = "";
+
+    var xu_params = { page: xu_state.page, size: xu_size };
+    if (xu_state.category !== "全部") {
+      xu_params.category = xu_state.category;
+    }
+    if (xu_state.kw) {
+      xu_params.kw = xu_state.kw;
+    }
+
+    window.xu_get_news(xu_params).then(function (xu_res) {
+      console.log("[xu_news] 资讯列表接口返回：", xu_res);
+      if (!xu_res || xu_res.code !== 0) {
+        console.error("[xu_news] 资讯加载失败：", xu_res && xu_res.message);
+        xu_render_error(xu_res && xu_res.message);
+        return;
       }
+      var xu_data = xu_res.data || {};
+      xu_current = Array.isArray(xu_data.list) ? xu_data.list : [];
+      xu_state.total = Number(xu_data.total) || 0;
+      if (!xu_current.length) {
+        xu_feature_id = null;
+        xu_render_empty();
+        return;
+      }
+      xu_render_feature();
+      xu_render_list();
+      window.xu_render_pager(xu_el.pager, xu_state.total, xu_state.page, xu_size, function (xu_target) {
+        xu_load(xu_target);
+        var xu_top = xu_el.list.getBoundingClientRect().top + window.pageYOffset - 20;
+        window.scrollTo({ top: xu_top, behavior: "smooth" });
+      });
+    }).catch(function (xu_err) {
+      console.error("[xu_news] 资讯请求异常：", xu_err);
+      xu_render_error("网络开小差了，请稍后重试");
     });
-    xu_categories = xu_seen;
   }
 
-  function xu_load_news() {
-    xu_show_skeleton();
-
-    xu_client
-      .from("xu_news")
-      .select("id, xu_title, xu_summary, xu_category, xu_source, xu_author, xu_is_top, xu_views, xu_published_at")
-      .order("xu_is_top", { ascending: false })
-      .order("xu_published_at", { ascending: false })
-      .then(function (result) {
-        if (result.error) {
-          console.error("获取新闻列表失败：", result.error);
-          xu_show_state("新闻数据加载失败：" + result.error.message, true);
-          return;
+  function xu_load_all() {
+    window.xu_get_news({ page: 1, size: 50 }).then(function (xu_res) {
+      console.log("[xu_news] 全量资讯接口返回：", xu_res);
+      if (!xu_res || xu_res.code !== 0) {
+        console.error("[xu_news] 分类数据加载失败：", xu_res && xu_res.message);
+        return;
+      }
+      xu_all = (xu_res.data && xu_res.data.list) || [];
+      xu_categories = [];
+      xu_all.forEach(function (xu_item) {
+        if (xu_item.xu_category && xu_categories.indexOf(xu_item.xu_category) === -1) {
+          xu_categories.push(xu_item.xu_category);
         }
-
-        xu_news = result.data || [];
-        console.log("成功获取新闻数据，共 " + xu_news.length + " 条：", xu_news);
-
-        xu_collect_categories();
-        xu_render_stats();
-        xu_render_filters();
-        xu_render_list();
-      })
-      .catch(function (xu_err) {
-        console.error("请求新闻数据异常：", xu_err);
-        xu_show_state("网络请求异常，请稍后重试。", true);
       });
+      console.log("[xu_news] 提取分类：", xu_categories);
+      xu_render_chips();
+      xu_render_cat_nav();
+      xu_render_hot();
+    }).catch(function (xu_err) {
+      console.error("[xu_news] 全量资讯请求异常：", xu_err);
+    });
+  }
+
+  function xu_load_pinned() {
+    window.xu_get_news({ page: 1, size: 3, isTop: true }).then(function (xu_res) {
+      console.log("[xu_news] 置顶资讯接口返回：", xu_res);
+      if (!xu_res || xu_res.code !== 0) {
+        console.error("[xu_news] 置顶资讯加载失败：", xu_res && xu_res.message);
+        xu_el.pinned.innerHTML = '<p class="xu_side_text">置顶资讯暂时不可用</p>';
+        return;
+      }
+      var xu_list = (xu_res.data && xu_res.data.list) || [];
+      if (!xu_list.length) {
+        xu_el.pinned.innerHTML = '<p class="xu_side_text">暂无置顶资讯</p>';
+        return;
+      }
+      xu_el.pinned.innerHTML = '<ul class="xu_news_side_list">' + xu_list.map(function (xu_item) {
+        return "<li><a href=\"#\" data-xu-news>" + xu_escape(xu_item.xu_title) + "</a>" +
+          '<span class="xu_news_side_meta">' + xu_escape(window.xu_format_date(xu_item.xu_published_at)) + "</span></li>";
+      }).join("") + "</ul>";
+    }).catch(function (xu_err) {
+      console.error("[xu_news] 置顶资讯请求异常：", xu_err);
+      xu_el.pinned.innerHTML = '<p class="xu_side_text">置顶资讯暂时不可用</p>';
+    });
+  }
+
+  function xu_render_hot() {
+    var xu_list = xu_all.slice().sort(function (xu_a, xu_b) {
+      return (Number(xu_b.xu_views) || 0) - (Number(xu_a.xu_views) || 0);
+    }).slice(0, 5);
+    if (!xu_list.length) {
+      xu_el.hot.innerHTML = '<p class="xu_side_text">暂无热门资讯</p>';
+      return;
+    }
+    xu_el.hot.innerHTML = '<ul class="xu_news_side_list">' + xu_list.map(function (xu_item, xu_index) {
+      return '<li><a href="#" data-xu-news><span class="xu_news_side_no' + (xu_index < 3 ? " is_hot" : "") + '">' +
+        (xu_index + 1) + "</span>" + xu_escape(xu_item.xu_title) + "</a>" +
+        '<span class="xu_news_side_meta">阅读 ' + xu_escape(xu_format_views(xu_item.xu_views)) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+
+  /* ---------- 筛选操作 ---------- */
+  function xu_set_category(xu_category) {
+    xu_state.category = xu_category || "全部";
+    xu_state.page = 1;
+    xu_render_chips();
+    xu_render_cat_nav();
+    xu_load(1);
+  }
+
+  function xu_reset_filters() {
+    xu_state.category = "全部";
+    xu_state.kw = "";
+    xu_state.sort = "latest";
+    xu_state.page = 1;
+    xu_el.search.value = "";
+    xu_el.sort.value = "latest";
+    xu_render_chips();
+    xu_render_cat_nav();
+    xu_load(1);
   }
 
   function xu_bind_events() {
-    xu_el.filters.addEventListener("click", function (event) {
-      var xu_btn = event.target.closest("button[data-category]");
-      if (!xu_btn) {
-        return;
-      }
-      xu_category = xu_btn.getAttribute("data-category");
-      xu_render_filters();
-      xu_apply_filters();
-    });
-
     xu_el.search.addEventListener("input", function () {
-      xu_keyword = xu_el.search.value.trim().toLowerCase();
-      xu_apply_filters();
+      if (xu_timer) {
+        window.clearTimeout(xu_timer);
+      }
+      xu_timer = window.setTimeout(function () {
+        xu_state.kw = xu_el.search.value.trim();
+        xu_state.page = 1;
+        console.log("[xu_news] 搜索关键词：", xu_state.kw);
+        xu_load(1);
+      }, 300);
     });
 
     xu_el.sort.addEventListener("change", function () {
-      xu_sort = xu_el.sort.value;
-      xu_apply_filters();
+      xu_state.sort = xu_el.sort.value;
+      xu_sync_url();
+      console.log("[xu_news] 当前页排序：", xu_state.sort === "hot" ? "阅读最多" : "最新发布");
+      if (xu_current.length) {
+        xu_render_list();
+      }
     });
 
-    xu_el.retry.addEventListener("click", function () {
-      xu_load_news();
+    document.addEventListener("click", function (xu_event) {
+      var xu_news_link = xu_event.target.closest("[data-xu-news]");
+      if (xu_news_link) {
+        xu_event.preventDefault();
+        window.xu_toast("资讯详情开发中", "info");
+        return;
+      }
+      var xu_cat_btn = xu_event.target.closest("[data-xu-cat]");
+      if (xu_cat_btn) {
+        xu_set_category(xu_cat_btn.getAttribute("data-xu-cat"));
+        return;
+      }
+      if (xu_event.target.closest("[data-xu-reset]")) {
+        xu_reset_filters();
+        return;
+      }
+      if (xu_event.target.closest("[data-xu-retry]")) {
+        xu_load(xu_state.page);
+      }
     });
   }
 
   function xu_init() {
-    if (typeof window.supabase === "undefined" || !window.supabase.createClient) {
-      console.error("Supabase SDK 未加载，请检查 ./js/vendor/supabase.js");
-      xu_show_state("Supabase SDK 加载失败，无法获取新闻数据。", true);
-      return;
-    }
+    xu_state.category = window.xu_param("category") || "全部";
+    xu_state.kw = window.xu_param("kw");
+    xu_state.sort = window.xu_param("sort") === "hot" ? "hot" : "latest";
+    xu_state.page = Math.max(1, Number(window.xu_param("page")) || 1);
+    xu_el.search.value = xu_state.kw;
+    xu_el.sort.value = xu_state.sort;
 
-    xu_client = window.supabase.createClient(xu_url, xu_key);
-    console.log("Supabase 客户端初始化完成：", xu_url);
-
+    xu_render_chips();
     xu_bind_events();
-    xu_load_news();
+    xu_load_all();
+    xu_load_pinned();
+    xu_load(xu_state.page);
   }
 
   xu_init();
-})();
+})(window, document);
