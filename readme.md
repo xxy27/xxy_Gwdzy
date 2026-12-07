@@ -1,78 +1,71 @@
-<!--
-  姓名：【徐昕妤】 | 学号：【24001010927】 |
-  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
--->
+# readme.md
 
-# 豆瓣读书 · 阅读社区（PC 端复刻）
-
-《高级网页设计 I》三级项目。项目以豆瓣读书 PC 站为参考，使用原生 HTML / CSS / JavaScript 实现前台 8 个页面与后台 5 个管理页面，后端采用 Supabase（路径 B）。
+```
+姓名：【徐昕妤】 | 学号：【24001010927】 |
+时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+```
 
 ## 项目信息
 
-| 项目 | 内容 |
+- 姓名：徐昕妤
+- 学号：24001010927
+- 项目名称：豆瓣读书 · 阅读社区（PC 端复刻）
+- 项目类别：模仿
+- 参考站点：https://book.douban.com/
+- GitHub：https://github.com/xxy27/xxy_Gwdzy
+
+## 项目概况
+
+以豆瓣读书 PC 首页为视觉基准，复刻并扩展为一个可运行、可演示的完整站点：前台 10 个页面、后台 5 个管理页面，数据来自 Supabase PostgreSQL，登录鉴权使用 Supabase Auth，所有业务读写统一经过自建 Edge Function `xu-api`，详情页与搜索页接入大模型（硅基流动 `deepseek-ai/DeepSeek-V4-Flash`，仅在 Edge Function 中调用，密钥不进前端与仓库）。
+
+## 技术架构
+
+| 层次 | 技术 |
 | --- | --- |
-| 姓名 | 徐昕妤 |
-| 学号 | 24001010927 |
-| 选题 | 豆瓣读书 · 阅读社区（复刻） |
-| 端 | PC 端（固定版心 1050px，不做响应式） |
-| 项目类别 | 模仿 |
-| 仓库 | https://github.com/xxy27/xxy_Gwdzy.git |
-| 技术栈 | 原生 HTML5 / CSS3 / ES6+、Supabase（Postgres + Auth + Edge Functions）、ECharts、本地 SVG 图标与封面 |
-| LLM | 硅基流动 `deepseek-ai/DeepSeek-V4-Flash`（仅服务端调用） |
-
-## 功能概览
-
-### 前台（8 页）
-
-| 页面 | 路径 | 主要功能 |
-| --- | --- | --- |
-| 首页 | `frontend/index.html` | 按参考页 `douban_read.html` 1:1 复刻：顶部导航、搜索框、新书速递 10 本、每月热门图书榜、图书资讯、电子图书、热门标签与畅销图书榜 |
-| 图书列表 | `frontend/list.html` | 分类 tab、排序、4 列卡片、分页、URL 参数同步 |
-| 图书详情 | `frontend/detail.html?id=` | URL 传参取数、评分、标签、AI 导读、收藏、书评、相关推荐 |
-| 搜索结果 | `frontend/search.html?kw=` | 搜索、结果分页、搜索历史、AI 荐书 |
-| 登录 | `frontend/login.html` | 表单校验、密码显示切换、登录态保持、按角色跳转 |
-| 注册 | `frontend/register.html` | 昵称/邮箱/密码校验、密码强度条、注册后自动登录 |
-| 个人中心 | `frontend/profile.html` | 资料、我的收藏、我的书评、退出登录 |
-| 关于/帮助 | `frontend/about.html` | 项目简介、技术栈、功能清单、FAQ 手风琴 |
-
-### 后台（5 页）
-
-| 页面 | 路径 | 主要功能 |
-| --- | --- | --- |
-| 仪表盘 | `frontend/admin/index.html` | 统计卡片 + ECharts 折线图/饼图/柱状图 + Top5 浏览榜 |
-| 图书管理 | `frontend/admin/books.html` | 列表、搜索、分页、新增、编辑、删除 |
-| 分类管理 | `frontend/admin/categories.html` | 列表、搜索、分页、新增、编辑、删除 |
-| 书评管理 | `frontend/admin/reviews.html` | 列表、搜索、状态筛选、新增、编辑、删除 |
-| 用户管理 | `frontend/admin/users.html` | 列表、搜索、分页、编辑角色/状态、删除 |
-
-### 交互与动画
-
-- JS 效果：轮播、分类 tab、搜索过滤、滚动监听、本地存储、表单校验、分页、FAQ 手风琴。
-- 动画：Canvas 粒子、卡片/按钮 transition、轮播指示点与加载骨架 animation、内容入场动画。
+| 前端 | 原生 HTML5 / CSS3 / JavaScript（ES5 风格），无框架、无构建工具、无 CDN |
+| 数据 | Supabase PostgreSQL，7 张业务表 |
+| 鉴权 | Supabase Auth（JWT），前端 localStorage 保存会话 |
+| 接口 | Supabase Edge Function `xu-api`（Deno），统一响应 `{code,message,data}` |
+| 大模型 | 硅基流动 `deepseek-ai/DeepSeek-V4-Flash`，经 Edge Function 调用 |
+| 图表 | 本地 ECharts（`frontend/js/vendor/echarts.min.js`） |
+| 图标 | 本地 SVG symbol 雪碧图 + `frontend/fonts/xu_icons.css` |
 
 ## 目录结构
 
 ```
 .
-├── frontend/
-│   ├── index.html / list.html / detail.html / search.html
-│   ├── login.html / register.html / profile.html / about.html
-│   ├── admin/                 # 后台 5 页
-│   ├── css/                   # xu_main.css 及页面样式
-│   ├── js/                    # 接口、鉴权、公共脚本与页面脚本
-│   │   └── vendor/            # supabase.js、echarts.min.js（本地）
-│   ├── fonts/                 # 本地图标样式
-│   ├── img3/                  # 首页复刻所用的本地图片
-│   └── images/                # 本地图书封面、轮播、图标、头像
+├── frontend/                     # 前端（站点根目录，原生实现）
+│   ├── index.html                # 站点首页（豆瓣读书首页复刻，数据来自接口）
+│   ├── xu_pages.html             # 项目页面导航
+│   ├── xu_list.html              # 图书列表
+│   ├── xu_detail.html            # 图书详情（AI 导读、书评、收藏）
+│   ├── xu_search.html            # 搜索结果（搜索历史、AI 荐书）
+│   ├── xu_ranking.html           # 排行榜（新书/畅销/好评）
+│   ├── xu_news.html              # 图书资讯
+│   ├── xu_login.html             # 登录（Canvas 验证码）
+│   ├── xu_register.html          # 注册（密码强度）
+│   ├── xu_profile.html           # 个人中心（资料/收藏/书评）
+│   ├── xu_about.html             # 关于 / 帮助（FAQ 手风琴）
+│   ├── xu_prompt.html            # 提示词记录展示页
+│   ├── admin/                    # 后台管理 5 页
+│   │   ├── index.html            # 仪表盘（ECharts）
+│   │   ├── xu_books.html         # 图书管理
+│   │   ├── xu_categories.html    # 分类管理
+│   │   ├── xu_reviews.html       # 书评管理
+│   │   └── xu_users.html         # 用户管理
+│   ├── css/                      # xu_main.css 公共样式 + 各页面样式
+│   ├── js/                       # xu_api.js / xu_common.js + 各页面脚本
+│   │   └── vendor/               # 本地 ECharts 与 Supabase SDK
+│   ├── images/                   # 封面、豆瓣图片、头像、空态图
+│   └── fonts/                    # 图标样式
 ├── backend/
-│   ├── supabase/functions/xu-api/index.ts   # 统一接口层
-│   └── sql/schema.sql                       # 建表、RLS、测试数据
-├── .trae/specs/plan-douban-reading-site/    # 项目规划文档
-├── 24001010927-徐昕妤-interface.md          # 接口文档
-├── xu_database.md                           # 数据库文档
-├── xuxinyu_prompt.md                        # 提示词记录
-├── AGENTS.md                                # 开发规则
-└── readme.md
+│   ├── supabase/functions/xu-api/index.ts   # Edge Function 源码
+│   └── sql/schema.sql                       # 建表、索引、RLS、测试数据
+├── douban_read.html              # 最初的豆瓣读书首页视觉参考稿
+├── xuxinyu_prompt.md             # 提示词记录（追加写入）
+├── xu_database.md                # 数据库变更与测试数据 SQL（追加写入）
+├── 24001010927-徐昕妤-interface.md # 接口文档
+└── AGENTS.md                     # 项目开发规则
 ```
 
 ## 本地运行
@@ -81,61 +74,68 @@
 python -m http.server 8848
 ```
 
-浏览器访问：
+浏览器访问：`http://localhost:8848/frontend/index.html`
 
-- 前台首页：`http://localhost:8848/frontend/index.html`
-- 后台入口：`http://localhost:8848/frontend/admin/index.html`（需管理员登录）
+> 前端为纯静态资源，接口直接请求已部署的 Supabase Edge Function，无需本地启动后端。
 
-## Supabase 配置
+## 页面清单
 
-| 项目 | 值 |
-| --- | --- |
-| 项目 URL | `https://nmactivbehjrgkqwbeox.supabase.co` |
-| Edge Function | `xu-api`（`verify_jwt: false`，函数内部自行校验 JWT 与角色） |
-| 接口地址 | `https://nmactivbehjrgkqwbeox.supabase.co/functions/v1/xu-api` |
-| 数据表 | `xu_categories`、`xu_books`、`xu_profiles`、`xu_reviews`、`xu_favorites`、`xu_config` |
-| 测试数据 | 分类 8 条，图书/用户/书评/收藏各 20 条 |
+| 前台页面 | 路径 | 说明 |
+| --- | --- | --- |
+| 首页 | `frontend/index.html` | 新书速递、每月热门榜、畅销榜、电子图书、图书资讯、热门标签 |
+| 页面导航 | `frontend/xu_pages.html` | 课程页面入口汇总 |
+| 图书列表 | `frontend/xu_list.html` | 分类筛选、排序、分页、URL 同步 |
+| 图书详情 | `frontend/xu_detail.html` | `?id=` 取数、简介、书评、相关推荐、AI 导读、收藏 |
+| 搜索结果 | `frontend/xu_search.html` | 关键词搜索、过滤、历史记录、AI 荐书 |
+| 排行榜 | `frontend/xu_ranking.html` | 新书榜 / 畅销榜 / 好评榜选项卡 |
+| 图书资讯 | `frontend/xu_news.html` | 分类筛选、置顶、搜索、分页 |
+| 登录 | `frontend/xu_login.html` | 邮箱密码、Canvas 验证码、登录态保持 |
+| 注册 | `frontend/xu_register.html` | 昵称、邮箱、密码强度、自动登录 |
+| 个人中心 | `frontend/xu_profile.html` | 资料编辑、我的收藏、我的书评 |
+| 关于/帮助 | `frontend/xu_about.html` | 项目说明、FAQ 手风琴、开发者信息 |
 
-重新建库：按 `xu_database.md` 或 `backend/sql/schema.sql` 顺序执行 SQL。
+| 后台页面 | 路径 | 说明 |
+| --- | --- | --- |
+| 仪表盘 | `frontend/admin/index.html` | 4 个统计卡片 + 饼图/折线图/柱状图 |
+| 图书管理 | `frontend/admin/xu_books.html` | 列表、搜索、分页、新增、编辑、删除 |
+| 分类管理 | `frontend/admin/xu_categories.html` | 列表、搜索、分页、新增、编辑、删除 |
+| 书评管理 | `frontend/admin/xu_reviews.html` | 审核状态筛选、编辑、删除 |
+| 用户管理 | `frontend/admin/xu_users.html` | 角色/状态编辑、新增、删除 |
 
-### LLM 密钥
+## 接口一览
 
-- 推荐在 Supabase Dashboard → Edge Functions → Secrets 配置 `SILICONFLOW_API_KEY`。
-- 演示环境写入仅 service role 可读的 `xu_config` 表；前端、SQL 文档与 Git 仓库均不包含明文密钥。
-- 未配置或调用失败时，AI 导读/荐书自动返回预设内容（`source=fallback`），页面不中断。
+- `GET /books/list`、`GET /books/detail`、`GET /books/search`
+- `GET /categories/list`、`GET /news/list`、`GET /reviews/list`
+- `POST /auth/register`、`POST /auth/login`、`GET /auth/me`
+- `PUT /user/profile`、`GET/POST/DELETE /favorites`、`GET/POST/DELETE /reviews`
+- `GET /admin/stat/overview`
+- `GET/POST/PUT/DELETE /admin/{books|categories|reviews|users}`
+- `POST /ai/guide`、`POST /ai/recommend`
 
-### 管理员账号
+统一响应：`{ code: 0, message: "ok", data: ... }`；未登录 `401`，非管理员 `403`，业务错误在 `message` 中说明。详见 [24001010927-徐昕妤-interface.md](./24001010927-徐昕妤-interface.md)。
 
-管理员账号已在 Supabase Auth 中创建（`admin24001010927@xu.com`），密码在答辩演示说明中单独提供，不写入公开仓库。普通用户可通过注册页自行注册。
+## 数据库
 
-## 接口与数据库文档
+- 项目：Supabase `nmactivbehjrgkqwbeox`
+- 数据表：`xu_categories`(20)、`xu_books`(32)、`xu_profiles`、`xu_reviews`、`xu_favorites`、`xu_news`(20)、`xu_config`
+- 所有表启用 RLS；匿名用户只读已上架图书、已发布书评与分类
+- 完整 SQL 见 `backend/sql/schema.sql`，变更记录见 `xu_database.md`
 
-- 接口文档：[24001010927-徐昕妤-interface.md](./24001010927-徐昕妤-interface.md)
-- 数据库文档：[xu_database.md](./xu_database.md)
-- 提示词记录：[xuxinyu_prompt.md](./xuxinyu_prompt.md)
+## 演示账号
 
-## 开发与规范
+| 角色 | 邮箱 | 密码 |
+| --- | --- | --- |
+| 管理员 | `admin24001010927@xu.com` | 见答辩演示说明 |
+| 普通用户 | `test24001010927@xu.com` | 见答辩演示说明 |
 
-- CSS 类名、JS 变量/函数、数据库表名及字段统一 `xu_` 前缀。
-- 每个 HTML/CSS/JS/SQL 文件头部包含姓名、学号、时间、大模型。
-- 图片、图标、字体、Supabase SDK、ECharts 全部本地化，不使用 CDN。
-- 接口返回与错误统一输出到浏览器控制台。
-- 后台写操作经 Edge Function service role 执行，前台只读，RLS 已启用。
-- 密码由 Supabase Auth 加密存储，业务表不保存密码。
+密码由 Supabase Auth 加密存储，仓库中不保存明文。
 
-## 评分项自查
+## 交互与动画清单
 
-| 评分项 | 完成情况 |
-| --- | --- |
-| 8 个前台页面 + 目录分离 | 已完成 |
-| 高保真复刻与统一样式 | 已完成，PC 1050px 版心 |
-| 本地资源与图标 | 已完成，无 CDN |
-| 列表/详情 URL 传参 | 已完成 |
-| 6+ JS 效果、3+ 动画 | 已完成 |
-| 5+ 统一接口 | 已完成，Edge Function 统一响应 |
-| 登录注册与鉴权 | 已完成，Supabase Auth + 401/403 拦截 |
-| 后台 4 实体 CRUD | 已完成，含搜索与分页 |
-| 图表真实数据 | 已完成，ECharts + 统计接口 |
-| LLM 调用 | 已完成，AI 导读/荐书 + 降级 |
-| 提示词/接口/数据库文档 | 已完成 |
-| Git 发布 | 仓库地址见上 |
+- JS 效果：榜单选项卡切换、搜索历史 localStorage、表单校验、资讯防抖搜索、分页、滚动吸顶与返回顶部、Canvas 图形验证码、后台搜索防抖与弹窗
+- 动画：Canvas 验证码/背景、卡片与按钮 transition、骨架屏 shimmer animation、弹窗淡入
+
+## 说明
+
+- `douban_read.html` 为最初的首页视觉参考稿，保留不动；实际站点入口为 `frontend/index.html`。
+- 站点仅用于课程学习，与豆瓣官方无关。
