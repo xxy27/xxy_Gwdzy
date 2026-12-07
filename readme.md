@@ -26,7 +26,7 @@
 
 | 页面 | 路径 | 主要功能 |
 | --- | --- | --- |
-| 首页 | `frontend/index.html` | Canvas 粒子背景、轮播、分类入口、热门图书、新书速递、阅读榜单 |
+| 首页 | `frontend/index.html` | 按参考页 `douban_read.html` 1:1 复刻：顶部导航、搜索框、新书速递 10 本、每月热门图书榜、图书资讯、电子图书、热门标签与畅销图书榜 |
 | 图书列表 | `frontend/list.html` | 分类 tab、排序、4 列卡片、分页、URL 参数同步 |
 | 图书详情 | `frontend/detail.html?id=` | URL 传参取数、评分、标签、AI 导读、收藏、书评、相关推荐 |
 | 搜索结果 | `frontend/search.html?kw=` | 搜索、结果分页、搜索历史、AI 荐书 |
@@ -62,6 +62,7 @@
 │   ├── js/                    # 接口、鉴权、公共脚本与页面脚本
 │   │   └── vendor/            # supabase.js、echarts.min.js（本地）
 │   ├── fonts/                 # 本地图标样式
+│   ├── img3/                  # 首页复刻所用的本地图片
 │   └── images/                # 本地图书封面、轮播、图标、头像
 ├── backend/
 │   ├── supabase/functions/xu-api/index.ts   # 统一接口层
