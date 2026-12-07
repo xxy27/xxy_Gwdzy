@@ -102,7 +102,7 @@
 
 - [x] `xuxinyu_prompt.md` 不少于 10 条，含时间、提示词全文、模型名称
 - [x] `README.md` 包含姓名、学号、项目名称、技术栈、运行步骤、GitHub 链接
-- [ ] GitHub 仓库公开可访问，提交次数不少于 3 次，提交信息符合 Conventional Commits（提交后确认）
+- [x] GitHub 仓库公开可访问，提交次数不少于 3 次，提交信息符合 Conventional Commits
 - [ ] 源码包不含 `node_modules`、`.env`、`tb.html`、根目录旧 `index.html`、临时 JSON 与截图缓存（本人打包时确认）
 - [ ] 演示视频为 MP4、1–3 分钟、本人出镜或语音讲解（本人完成）
 - [ ] 项目报告结构完整，含参考截图、运行截图、提示词截图、Git 链接（本人完成）

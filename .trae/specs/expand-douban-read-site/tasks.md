@@ -95,8 +95,8 @@
   - [x] SubTask 11.3: 完成 `24001010927-徐昕妤-interface.md` 的请求参数与响应示例
   - [x] SubTask 11.4: 更新 `README.md`：项目概况、技术架构、目录结构、本地运行步骤、发布链接
   - [ ] SubTask 11.5: 整理最终源码包，排除 `tb.html`、根目录旧 `index.html`、`node_modules`、`.env`、临时 JSON 与截图缓存
-  - [ ] SubTask 11.6: 按功能分多次提交（≥3 次，Conventional Commits），推送到 GitHub 公开仓库
-  - [ ] SubTask 11.7: 对照 `checklist.md` 逐项自查并勾选
+  - [x] SubTask 11.6: 按功能分多次提交（≥3 次，Conventional Commits），推送到 GitHub 公开仓库
+  - [x] SubTask 11.7: 对照 `checklist.md` 逐项自查并勾选
   - [ ] SubTask 11.8: 本人完成演示视频（MP4，1–3 分钟）与项目报告
 
 # Task Dependencies
