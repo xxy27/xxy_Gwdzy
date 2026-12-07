@@ -185,11 +185,11 @@
     }, xu_render_month_rank);
 
     xu_load_block("xuEbookCards", function () {
-      return window.xu_get_books({ sort: "price", size: 5, page: 1 });
+      return window.xu_get_books({ sort: "new", size: 5, page: 3 });
     }, xu_render_ebooks);
 
     xu_load_block("xuBestList", function () {
-      return window.xu_get_books({ sort: "views", size: 5, page: 1 });
+      return window.xu_get_books({ sort: "new", size: 5, page: 4 });
     }, xu_render_best);
 
     xu_load_block("xuHotTags", function () {
