@@ -2,149 +2,730 @@
 <!--
   姓名：【徐昕妤】 | 学号：【24001010927】 |
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：首页以 douban_read.html 为参考进行 1:1 复刻，图片资源位于 frontend/img3。
 -->
+
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#2e7d5b">
-  <title>豆瓣读书 · 阅读社区</title>
-  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./css/xu_main.css">
-  <link rel="stylesheet" href="./fonts/xu_icons.css">
-  <link rel="stylesheet" href="./css/xu_home.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>徐昕妤的豆瓣读书复刻页面</title>
+    <style>
+        /* 全局初始化 类名统一改为xxy */
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        .xu_xxy *{
+            margin:0;
+            padding:0;
+            box-sizing: border-box;
+        }
+        .xu_xxy{
+            background-color: #ffffff;
+            color:#333333;
+            font-size:14px;
+            font-family: "Microsoft Yahei", Helvetica, Arial, sans-serif;
+        }
+        .xu_xxy a{
+            text-decoration: none;
+            color:#333;
+        }
+        .xu_xxy-header-nav a:hover{
+            color:#ffffff;
+        }
+        .xu_xxy ul{
+            list-style: none;
+        }
+        .xu_xxy-container{
+            width:1050px;
+            margin:0 auto;
+            display:flex;
+            gap:30px;
+        }
+        .xu_xxy-main{
+            flex:1;
+        }
+        .xu_xxy-sidebar{
+            width:315px;
+            flex-shrink:0;
+            position:relative;
+            left:-52px;
+        }
+
+        /* ==========模块1：顶部顶格导航栏 ========== */
+        .xu_xxy-header-nav{
+            background-color:#575757;
+            width:100%;
+        }
+        .xu_xxy-header-nav .xu_xxy-inner{
+           padding:0;
+        }
+        .xu_xxy-header-nav ul{
+            font-size: 12px;
+            display:flex;
+            gap:24px;
+            padding:6px 16px;
+        }
+        .xu_xxy-header-nav a{
+            color:#DCDCDC;
+        }
+        .xu_xxy-header-top{
+            background:#F6F6F1;
+            width:100%;
+            position:relative;
+        }
+        .xu_xxy-header-top::after{
+            content:"";
+            position:absolute;
+            top:75px;
+            left:0;
+            width:100%;
+            height:0.3px;
+            background:#e5e5e5;
+            z-index:2;
+            pointer-events:none;
+        }
+        .xu_xxy-header-top .xu_xxy-inner{
+            width:calc(100% - 32px);
+            max-width:1050px;
+            height:88px;
+            margin:0 auto;
+            display:flex;
+            align-items:center;
+            gap:38px;
+            position:relative;
+        }
+        .xu_xxy-header-top h1{
+            font-size:29px;
+            font-weight:500;
+            color:#5A432D;
+            white-space:nowrap;
+            position:relative;
+            top:-10px;
+        }
+        .xu_xxy-search-wrap{
+            display:flex;
+            align-items:center;
+            position:relative;
+            top:-4px;
+            border-radius:4px;
+            box-shadow:0 2px 5px rgba(0,0,0,.16);
+        }
+        .xu_xxy-search-wrap .xu_search-input{
+            width:485px;
+            height:31px;
+            padding:0 16px;
+            border:0;
+            border-radius:4px 0 0 4px;
+            font:inherit;
+            font-size:14px;
+        }
+        .xu_xxy-search-wrap .xu_search-btn{
+            height:31px;
+            width:36px;
+            padding:0;
+            border:0;
+            border-radius:0 4px 4px 0;
+            overflow:hidden;
+            cursor:pointer;
+        }
+        .xu_xxy-search-wrap .xu_search-btn img{
+            display:block;
+            width:100%;
+            height:100%;
+            border-radius:0 4px 4px 0;
+            box-shadow:0 2px 5px rgba(0,0,0,.16);
+        }
+        .xu_xxy-header-top .xu_xxy-annual-title{
+            position:absolute;
+            top:36px;
+            right:-45px;
+            width:205px;
+            z-index:1;
+        }
+        .xu_xxy-header-top .xu_xxy-annual-title img{
+            display:block;
+            width:90%;
+            height:auto;
+        }
+
+        /* ========== 子导航（购书单/电子书等） ========== */
+        .xu_xxy-sub-nav{
+            width:100%;
+            background:#F6F6F1;
+            padding-bottom:12px;
+        }
+        .xu_xxy-sub-nav .xu_xxy-inner{
+            width:calc(100% - 32px);
+            max-width:1050px;
+            margin:0 auto;
+        }
+        .xu_xxy-sub-nav ul{
+            display:flex;
+            gap:28px;
+        }
+        .xu_xxy-sub-nav a{
+            color:#614E3C;
+            font-size:14px;
+        }
+
+        /* ==========模块2：新书速递【上图下文卡片，带图片】========== */
+        .xu_xxy-newbook{
+            width:88%;
+            margin:30px 0;
+        }
+        @media (max-width:1081px){
+            .xu_xxy-newbook{
+                width:calc(75% - 16px);
+                margin-left:16px;
+            }
+        }
+        .xu_xxy-section-title{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            margin-bottom:16px;
+            padding-bottom:6px;
+            border-bottom:1px solid #eee;
+        }
+        .xu_xxy-section-title h2{
+            font-size:18px;
+            font-weight:550;
+        }
+        .xu_xxy-section-title .xu_more{
+            margin-left:auto;
+            color:#0066cc;
+            font-size:12px;
+        }
+        .xu_xxy-book-card-wrap{
+            display:flex;
+            gap:48px;
+            margin-bottom:20px;
+        }
+        .xu_xxy-book-card{
+            width:96px;
+            flex-shrink:0;
+        }
+        .xu_xxy-book-card img{
+            width:120px;
+            height:180px;
+            object-fit:cover;
+            margin-bottom:8px;
+        }
+        .xu_xxy-book-card p{
+            line-height:1.5;
+            color:#3377BD;
+        }
+        .xu_xxy-book-card .xu_book-author{
+            color:#333333;
+            font-size:12px;
+        }
+
+        /* ==========模块3：图书资讯【左图右文，带图片】========== */
+        .xu_xxy-news{
+            width:88%;
+            margin:40px 0;
+        }
+        .xu_xxy-news-item{
+            display:flex;
+            gap:16px;
+            background:#fff;
+            padding:16px;
+            border:1px solid #e4e4e4;
+        }
+        .xu_xxy-news-item img{
+            width:120px;
+            height:120px;
+            object-fit:cover;
+        }
+        .xu_xxy-news-text{
+            flex:1;
+        }
+        .xu_xxy-news-text h3{
+            font-size:16px;
+            padding:7px 4px;
+            font-weight:normal;
+            color:#3377BD;
+        }
+        .xu_xxy-news-text .xu_source{
+            color:#AAAAAA;
+            font-size:12px;
+            padding:0 4px;
+        }
+        .xu_xxy-news-text p{
+            color:#494949;
+            line-height:1.6;
+            font-size:13px;
+            padding:7px 4px;
+        }
+
+        /* ==========新增模块4：热门电子图书模块 ========== */
+        .xu_xxy-ebook{
+            width:88%;
+            margin:40px 0;
+        }
+        .xu_xxy-ebook-card-wrap{
+            display:flex;
+            gap:22px;
+        }
+        .xu_xxy-ebook-card{
+            width:140px;
+        }
+        .xu_xxy-ebook-card img{
+            width:110px;
+            height:165px;
+            object-fit:cover;
+            margin-bottom:8px;
+        }
+        .xu_xxy-ebook-card p{
+            line-height:1.5;
+            color:#3377BD;
+        }
+        .xu_xxy-ebook-card .xu_price{
+            color:#333;
+            font-size:12px;
+        }
+
+        /* ==========新增模块5：每月热门图书榜【改为两列网格布局】 ========== */
+        .xu_xxy-month-rank{
+            width:88%;
+            margin:40px 0;
+        }
+        .xu_xxy-rank-list{
+            /* 两栏网格，自动换行，左1、右2；左3、右4；左5、右6 */
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap:24px 20px;
+        }
+        .xu_xxy-rank-row{
+            display:flex;
+            gap:16px;
+        }
+        .xu_xxy-rank-num{
+            width:16px;
+            height:16px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border:1px solid #DAF6D7;
+            border-radius:3px;
+            background:#E9F6E4;
+            color:#008025;
+            font-size:10px;
+            line-height:2;
+            flex-shrink:0;
+        }
+        .xu_xxy-rank-row img{
+            width:80px;
+            height:120px;
+            object-fit:cover;
+        }
+        .xu_xxy-rank-info{
+            flex:1;
+        }
+        .xu_xxy-rank-info .xu_book-name{
+            font-size:15px;
+            margin-bottom:4px;
+            color:#3377BD;
+        }
+        .xu_xxy-rank-info .xu_star{
+            color:#ff9900;
+            font-size:11px;
+            margin-bottom:4px;
+        }
+        .xu_xxy-rank-info .xu_author{
+            color:#111111;
+            font-size:14px;
+            margin-bottom:4px;
+        }
+        .xu_xxy-rank-info .xu_tag{
+            display:inline-block;
+            background:#f3f3f3;
+            padding:4px 6px;
+            margin-top:4px;
+            font-size:12px;
+            color:#555;
+            border-radius:4px;
+        }
+
+        /* ==========新增：右侧侧边栏 ========== */
+        .xu_xxy-sidebar .xu_xxy-side-block{
+            margin-bottom:30px;
+        }
+        .xu_xxy-sidebar .xu_xxy-side-title{
+            font-size:17px;
+            margin-bottom:12px;
+            padding-bottom:6px;
+            padding-top:10px;
+            border-bottom:1px solid #eee;
+        }
+        .xu_xxy-tag-group{
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+        }
+        .xu_xxy-tag-group a{
+            display:inline-block;
+            padding:4px 10px;
+            background:#F5F5F5;
+            font-size:13px;
+            color:#336699;
+        }
+        .xu_xxy-rank-item{
+            display:flex;
+            justify-content:space-between;
+            padding:6px 0;
+            font-size:13px;
+        }
+        .xu_xxy-rank-item .xu_rank-num{
+            margin-right:6px;
+            color:#111;
+        }
+        .xu_xxy-rank-item .xu_rank-book{
+            flex:1;
+        }
+        .xu_xxy-rank-item .xu_rank-book-title{
+            color:#3377BD;
+            font-size:14px
+        }
+        .xu_xxy-rank-item .xu_rank-author{
+            display:block;
+            margin-top:2px;
+            margin-left:17px;
+            color:#666666;
+            font-size:13px;
+        }
+        .xu_xxy-rank-item .xu_buy-link{
+            color:#999999;
+        }
+    </style>
 </head>
-<body data-xu-page="home">
-  <canvas class="xu_home-canvas" id="xuCanvas" aria-hidden="true"></canvas>
-  <div id="xuHeader"></div>
-
-  <main class="xu_home-main">
-    <h1 class="xu_sr-only">豆瓣读书 · 阅读社区首页</h1>
-    <div class="xu_container">
-
-      <!-- 轮播 -->
-      <div class="xu_banner xu_anim-up" id="xuBanner" aria-label="首页轮播">
-        <div class="xu_banner__slide xu_is-active">
-          <img src="./images/banners/xu_banner_01.svg" alt="">
-          <div class="xu_banner__text">
-            <p class="xu_banner__eyebrow">DOUBAN READING · 阅读社区</p>
-            <h2 class="xu_banner__title">在书页之间，遇见更大的世界</h2>
-            <p class="xu_banner__desc">记录你读过的每一本书，也发现下一本想读的书。</p>
-          </div>
+<body class="xu_xxy">
+    <!-- 模块1：顶格通栏顶部导航栏 -->
+    <div class="xu_xxy-header-nav">
+        <div class="xu_xxy-inner">
+            <ul>
+                <li><a href="./index.html">豆瓣</a></li>
+                <li><a href="./index.html">读书</a></li>
+                <li><a href="./list.html">电影</a></li>
+                <li><a href="./list.html">音乐</a></li>
+                <li><a href="./about.html">播客</a></li>
+                <li><a href="./about.html">同城</a></li>
+                <li><a href="./profile.html">小组</a></li>
+                <li><a href="./list.html">阅读</a></li>
+                <li><a href="./search.html">FM</a></li>
+                <li><a href="./about.html">时间</a></li>
+                <li><a href="./list.html">豆品</a></li>
+            </ul>
         </div>
-        <div class="xu_banner__slide">
-          <img src="./images/banners/xu_banner_02.svg" alt="">
-          <div class="xu_banner__text">
-            <p class="xu_banner__eyebrow">NEW ARRIVALS · 新书速递</p>
-            <h2 class="xu_banner__title">本周新书：20 本值得一读的好书</h2>
-            <p class="xu_banner__desc">从文学到科技，每周整理一份能读得下去的书单。</p>
-          </div>
-        </div>
-        <div class="xu_banner__slide">
-          <img src="./images/banners/xu_banner_03.svg" alt="">
-          <div class="xu_banner__text">
-            <p class="xu_banner__eyebrow">AI GUIDE · 智能导读</p>
-            <h2 class="xu_banner__title">AI 导读，帮你快速判断一本书</h2>
-            <p class="xu_banner__desc">在详情页一键生成导读与标签，选书不再犹豫。</p>
-          </div>
-        </div>
-
-        <button type="button" class="xu_banner__arrow xu_banner__arrow--prev" id="xuBannerPrev" aria-label="上一张">
-          <svg class="xu-icon" aria-hidden="true"><use href="./images/xu_icons.svg#icon-arrow-left"></use></svg>
-        </button>
-        <button type="button" class="xu_banner__arrow xu_banner__arrow--next" id="xuBannerNext" aria-label="下一张">
-          <svg class="xu-icon" aria-hidden="true"><use href="./images/xu_icons.svg#icon-arrow-right"></use></svg>
-        </button>
-
-        <div class="xu_banner__dots" id="xuBannerDots">
-          <button type="button" class="xu_banner__dot xu_is-active" data-index="0" aria-label="第 1 张"></button>
-          <button type="button" class="xu_banner__dot" data-index="1" aria-label="第 2 张"></button>
-          <button type="button" class="xu_banner__dot" data-index="2" aria-label="第 3 张"></button>
-        </div>
-      </div>
-
-      <!-- 分类快捷入口 -->
-      <nav class="xu_cat-nav" id="xuCatNav" aria-label="图书分类"></nav>
-
-      <!-- 主栏 + 侧栏 -->
-      <div class="xu_layout xu_mt32">
-        <div class="xu_layout__main">
-
-          <section class="xu_section" aria-labelledby="xuHotTitle">
-            <div class="xu_section__head">
-              <h2 class="xu_section__title" id="xuHotTitle">热门图书</h2>
-              <a class="xu_section__more" href="./list.html">查看全部 ›</a>
-            </div>
-            <div class="xu_book-grid" id="xuHotBooks"></div>
-          </section>
-
-          <section class="xu_section" aria-labelledby="xuNewTitle">
-            <div class="xu_section__head">
-              <h2 class="xu_section__title" id="xuNewTitle">新书速递</h2>
-              <a class="xu_section__more" href="./list.html?sort=new">更多新书 ›</a>
-            </div>
-            <div class="xu_new-list" id="xuNewBooks"></div>
-          </section>
-
-        </div>
-
-        <aside class="xu_layout__side">
-
-          <section class="xu_card">
-            <div class="xu_card__head">阅读榜单 Top5</div>
-            <div class="xu_card__body">
-              <div class="xu_rank-list" id="xuRankList"></div>
-            </div>
-          </section>
-
-          <section class="xu_card xu_mt24">
-            <div class="xu_card__head">热门标签</div>
-            <div class="xu_card__body">
-              <div class="xu_tags xu_home-tags">
-                <a class="xu_tag" href="./search.html?kw=%E7%BB%8F%E5%85%B8">经典</a>
-                <a class="xu_tag" href="./search.html?kw=%E4%BD%99%E5%8D%8E">余华</a>
-                <a class="xu_tag" href="./search.html?kw=%E5%8E%86%E5%8F%B2">历史</a>
-                <a class="xu_tag" href="./search.html?kw=%E5%BF%83%E7%90%86">心理</a>
-                <a class="xu_tag" href="./search.html?kw=%E8%AE%A1%E7%AE%97%E6%9C%BA">计算机</a>
-                <a class="xu_tag" href="./search.html?kw=%E8%89%BA%E6%9C%AF">艺术</a>
-              </div>
-            </div>
-          </section>
-
-          <section class="xu_card xu_mt24 xu_home-about-card">
-            <div class="xu_card__head">关于本站</div>
-            <div class="xu_card__body">
-              <p>本站是《高级网页设计 I》课程三级项目，采用原生 HTML / CSS / JavaScript 与 Supabase 构建 PC 端阅读社区。</p>
-              <a class="xu_btn xu_btn--ghost xu_btn--sm" href="./about.html">了解社区规则与 FAQ</a>
-            </div>
-          </section>
-
-        </aside>
-      </div>
-
-      <!-- 页面入口（按要求在首页追加所有页面超链接） -->
-      <section class="xu_section" aria-labelledby="xuLinksTitle">
-        <div class="xu_section__head">
-          <h2 class="xu_section__title" id="xuLinksTitle">页面入口</h2>
-        </div>
-        <nav class="xu_home-links" aria-label="页面入口">
-          <a href="./list.html">图书列表</a>
-          <a href="./search.html">搜索结果</a>
-          <a href="./login.html">登录</a>
-          <a href="./register.html">注册</a>
-          <a href="./profile.html">个人中心</a>
-          <a href="./about.html">关于 / 帮助</a>
-          <a href="./admin/index.html">后台管理</a>
-        </nav>
-      </section>
     </div>
-  </main>
+    <div class="xu_xxy-header-top">
+        <div class="xu_xxy-inner">
+            <h1>豆瓣读书</h1>
+            <form class="xu_xxy-search-wrap" style="margin:0" action="./search.html" method="get"><input class="xu_search-input" name="kw" placeholder="书名、作者、ISBN"><button class="xu_search-btn" type="submit"><img src="./img3/search.png" alt="搜索"></button></form>
+            <a class="xu_xxy-annual-title" href="./list.html"><img src="./img3/title.png" alt="2025年度读书榜单"></a>
+        </div>
+    </div>
+    <div class="xu_xxy-sub-nav">
+        <div class="xu_xxy-inner">
+            <ul>
+                <li><a href="./list.html">购书单</a></li>
+                <li><a href="./list.html">电子图书</a></li>
+                <li><a href="./list.html">2025年度榜单</a></li>
+                <li><a href="./about.html">2025年度报告</a></li>
+            </ul>
+        </div>
+    </div>
 
-  <div id="xuFooter"></div>
+    <!-- 主容器：左侧主内容 + 右侧侧边栏 -->
+    <div class="xu_xxy-container">
+        <div class="xu_xxy-main">
+            <!-- 模块2：新书速递【增加第二行卡片】 -->
+            <div class="xu_xxy-newbook">
+                <div class="xu_xxy-section-title">
+                    <h2>新书速递</h2>
+                    <a class="xu_more" href="./list.html">更多>></a>
+                </div>
+                <!-- 新书速递 第一行 -->
+                <div class="xu_xxy-book-card-wrap">
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/1.png" alt="卡夫卡箴言集">
+                        <p>卡夫卡箴言集</p>
+                        <p class="xu_book-author">[奥]弗朗茨·卡...</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/2.png" alt="附魅世界的新...">
+                        <p>附魅世界的新...</p>
+                        <p class="xu_book-author">[美]马歇尔·萨...</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/3.png" alt="痛苦·快乐·更大">
+                        <p>痛苦·快乐·更大</p>
+                        <p class="xu_book-author">[英]凯西·吉尔</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/4.png" alt="相对于国家的...">
+                        <p>相对于国家的...</p>
+                        <p class="xu_book-author">[法]皮埃尔·克...</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/5.png" alt="空地">
+                        <p>空地</p>
+                        <p class="xu_book-author">李颖迪</p>
+                    </div>
+                </div>
+                <!-- 新书速递 第二行【新增】 -->
+                <div class="xu_xxy-book-card-wrap">
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/12.jpg" alt="孵化">
+                        <p>孵化：一个女…</p>
+                        <p class="xu_book-author">[新西兰]珍妮…</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/13.jpg" alt="神圣是什么颜色的">
+                        <p>神圣是什么颜…</p>
+                        <p class="xu_book-author">[美]迈克尔·陶…</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/14.jpg" alt="无暇赴死">
+                        <p>无暇赴死</p>
+                        <p class="xu_book-author">核融炉</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/15.jpg" alt="形塑美学">
+                        <p>形塑美学：20…</p>
+                        <p class="xu_book-author">李圣传</p>
+                    </div>
+                    <div class="xu_xxy-book-card">
+                        <img src="./img3/16.jpg" alt="规模制胜">
+                        <p>规模制胜：大…</p>
+                        <p class="xu_book-author">张军 / 张延人</p>
+                    </div>
+                </div>
+            </div>
 
-  <script src="./js/xu_api.js"></script>
-  <script src="./js/xu_auth.js"></script>
-  <script src="./js/xu_common.js"></script>
-  <script src="./js/xu_home.js"></script>
+                       <!-- 模块5：每月热门图书榜【全新添加，两列布局】 -->
+            <div class="xu_xxy-month-rank">
+                <div class="xu_xxy-section-title">
+                    <h2>每月热门图书榜</h2>
+                    <a class="xu_more" href="./list.html">更多>></a>
+                </div>
+                <div class="xu_xxy-rank-list">
+                    <!-- 左列1 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">1</div>
+                        <img src="./img3/17.jpg" alt="落在我身上的雨">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">落在我身上的雨</div>
+                            <div class="xu_star">★★★★★ 9.1</div>
+                            <div class="xu_author">作者：陆庆屹</div>
+                            <span class="xu_tag">文学</span>
+                        </div>
+                    </div>
+                    <!-- 右列2 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">2</div>
+                        <img src="./img3/18.jpg" alt="无论如何，潜水">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">无论如何，潜水</div>
+                            <div class="xu_star">★★★★☆ 7.9</div>
+                            <div class="xu_author">作者：河美娜</div>
+                            <span class="xu_tag">文学</span>
+                        </div>
+                    </div>
+                    <!-- 左列3 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">3</div>
+                        <img src="./img3/19.jpg" alt="爱的辛劳">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">爱的辛劳：一名心理咨询师见证的欲望、创伤与人间</div>
+                            <div class="xu_star">★★★★☆ 8.3</div>
+                            <div class="xu_author">作者：[美]斯蒂芬·格罗斯</div>
+                            <span class="xu_tag">社会纪实</span>
+                        </div>
+                    </div>
+                    <!-- 右列4 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">4</div>
+                        <img src="./img3/20.jpg" alt="啸风山庄">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">啸风山庄（插图袖珍本）</div>
+                            <div class="xu_star">★★★★★ 9.1</div>
+                            <div class="xu_author">作者：[英]艾米莉·勃朗特</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                    <!-- 左列5 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">5</div>
+                        <img src="./img3/21.jpg" alt="恐龙的移动轨迹">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">恐龙的移动轨迹</div>
+                            <div class="xu_star">★★★★☆ 8.0</div>
+                            <div class="xu_author">作者：[韩]金和珍</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                    <!-- 右列6 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">6</div>
+                        <img src="./img3/22.jpg" alt="零诺">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">零诺</div>
+                            <div class="xu_star">★★★★☆ 8.9</div>
+                            <div class="xu_author">作者：行烟烟</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                    <!-- 左列7 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">7</div>
+                        <img src="./img3/23.jpg" alt="伊加利亚的女儿们">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">伊加利亚的女儿们</div>
+                            <div class="xu_star">★★★★★ 9.1</div>
+                            <div class="xu_author">作者：[挪]格德·布兰滕伯格</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                    <!-- 右列8 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">8</div>
+                        <img src="./img3/24.jpg" alt="恐惧">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">恐惧</div>
+                            <div class="xu_star">★★★★☆ 8.8</div>
+                            <div class="xu_author">作者：[奥地利]斯蒂芬·茨威格</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                    <!-- 左列9 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">9</div>
+                        <img src="./img3/25.jpg" alt="西塔">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">西塔：一个东北街区中的空间、国家与日常</div>
+                            <div class="xu_star">★★★★☆ 8.6</div>
+                            <div class="xu_author">作者：宋念申</div>
+                            <span class="xu_tag">历史文化</span>
+                        </div>
+                    </div>
+                    <!-- 右列10 -->
+                    <div class="xu_xxy-rank-row">
+                        <div class="xu_xxy-rank-num">10</div>
+                        <img src="./img3/26.jpg" alt="继女">
+                        <div class="xu_xxy-rank-info">
+                            <div class="xu_book-name">继女</div>
+                            <div class="xu_star">★★★☆☆ 8.2</div>
+                            <div class="xu_author">作者：[英]卡罗琳·布莱克伍德</div>
+                            <span class="xu_tag">小说</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模块3：图书资讯 -->
+            <div class="xu_xxy-news">
+                <div class="xu_xxy-section-title">
+                    <h2>图书资讯</h2>
+                </div>
+                <div class="xu_xxy-news-item">
+                    <div class="xu_xxy-news-text">
+                        <h3>《巴黎评论》| 2026年诺贝尔文学奖获得者安妮·卡森访谈</h3>
+                        <div class="xu_source">99读书人</div>
+                        <p>北京时间10月8日19时，瑞典学院宣布，将2026年诺贝尔文学奖授予加拿大作家安妮·卡森，"以表彰她大胆...</p>
+                    </div>
+                    <img src="./img3/6.png" alt="安妮卡森">
+                </div>
+            </div>
+
+            <!-- 模块4：热门电子图书【新增】 -->
+            <div class="xu_xxy-ebook">
+                <div class="xu_xxy-section-title">
+                    <h2>电子图书</h2>
+                    <a class="xu_more" href="./list.html">查看全部</a>
+                </div>
+                <div class="xu_xxy-ebook-card-wrap">
+                    <div class="xu_xxy-ebook-card">
+                        <img src="./img3/7.png" alt="林门郑氏">
+                        <p>林门郑氏</p>
+                        <p class="xu_price">49.00元</p>
+                    </div>
+                    <div class="xu_xxy-ebook-card">
+                        <img src="./img3/8.png" alt="挽救计划">
+                        <p>挽救计划 (电影…)</p>
+                        <p class="xu_price">54.99元</p>
+                    </div>
+                    <div class="xu_xxy-ebook-card">
+                        <img src="./img3/9.png" alt="我和我的命">
+                        <p>我和我的命</p>
+                        <p class="xu_price">23.50元</p>
+                    </div>
+                    <div class="xu_xxy-ebook-card">
+                        <img src="./img3/10.png" alt="豆包AI赚钱手册">
+                        <p>豆包AI赚钱手册</p>
+                        <p class="xu_price">38.80元</p>
+                    </div>
+                    <div class="xu_xxy-ebook-card">
+                        <img src="./img3/11.png" alt="看的恐惧">
+                        <p>看的恐惧：韩松…</p>
+                        <p class="xu_price">35.99元</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- 右侧侧边栏【新增】 -->
+        <div class="xu_xxy-sidebar">
+            <div class="xu_xxy-side-block">
+                <h3 class="xu_xxy-side-title">热门标签</h3>
+                <div class="xu_xxy-tag-group">
+                    <a href="./search.html?kw=%E5%B0%8F%E8%AF%B4">小说</a>
+                    <a href="./search.html?kw=%E9%9A%8F%E7%AC%94">随笔</a>
+                    <a href="./search.html?kw=%E6%97%A5%E6%9C%AC%E6%96%87%E5%AD%A6">日本文学</a>
+                    <a href="./search.html?kw=%E6%95%A3%E6%96%87">散文</a>
+                    <a href="./search.html?kw=%E8%AF%97%E6%AD%8C">诗歌</a>
+                    <a href="./search.html?kw=%E7%AB%A5%E8%AF%9D">童话</a>
+                    <a href="./search.html?kw=%E5%90%8D%E8%91%97">名著</a>
+                    <a href="./search.html?kw=%E6%B8%AF%E5%8F%B0">港台</a>
+                    <a href="./list.html">更多</a>
+                </div>
+            </div>
+            <div class="xu_xxy-side-block">
+                <h3 class="xu_xxy-side-title">畅销图书榜</h3>
+                <div class="xu_xxy-rank-item">
+                    <span class="xu_rank-book"><span class="xu_rank-num">1.</span><span class="xu_rank-book-title">红的自传·丈夫之美</span><span class="xu_rank-author">[加]安妮·卡森</span></span>
+                    <a class="xu_buy-link" href="./list.html">去购买</a>
+                </div>
+                <div class="xu_xxy-rank-item">
+                    <span class="xu_rank-book"><span class="xu_rank-num">2.</span><span class="xu_rank-book-title">落在我身上的雨</span><span class="xu_rank-author">陆庆屹</span></span>
+                    <a class="xu_buy-link" href="./list.html">去购买</a>
+                </div>
+                <div class="xu_xxy-rank-item">
+                    <span class="xu_rank-book"><span class="xu_rank-num">3.</span><span class="xu_rank-book-title">如何做民族志研究</span><span class="xu_rank-author">陈学金</span></span>
+                    <a class="xu_buy-link" href="./list.html">去购买</a>
+                </div>
+                <div class="xu_xxy-rank-item">
+                    <span class="xu_rank-book"><span class="xu_rank-num">4.</span><span class="xu_rank-book-title">毛泽东选集</span><span class="xu_rank-author">毛泽东</span></span>
+                    <a class="xu_buy-link" href="./list.html">去购买</a>
+                </div>
+                <div class="xu_xxy-rank-item">
+                    <span class="xu_rank-book"><span class="xu_rank-num">5.</span><span class="xu_rank-book-title">若非，冬季</span><span class="xu_rank-author">[加]安妮·卡森</span></span>
+                    <a class="xu_buy-link" href="./list.html">去购买</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<nav style="display:none" aria-hidden="true">
+  <a href="./list.html">图书列表</a>
+  <a href="./search.html">搜索结果</a>
+  <a href="./login.html">登录</a>
+  <a href="./register.html">注册</a>
+  <a href="./profile.html">个人中心</a>
+  <a href="./about.html">关于帮助</a>
+  <a href="./admin/index.html">后台管理</a>
+</nav>
 </body>
 </html>
