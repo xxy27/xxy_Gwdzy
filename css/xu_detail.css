@@ -3,78 +3,430 @@
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-/* ---------- 顶部信息区 ---------- */
-.xu_detail-top { margin-top: 16px; }
-.xu_detail-info .xu_tags { margin-top: 14px; }
-.xu_detail-actions { flex-wrap: wrap; }
-.xu_detail-actions .xu_btn { height: 36px; padding: 0 18px; }
-.xu_detail-rating .xu_price { margin-left: auto; font-size: 16px; }
-.xu_detail-rating__stars .xu-icon { margin-right: 1px; font-size: 16px; color: #dcdcdc; }
-.xu_detail-rating__stars .xu-icon--fill { color: #f0a500; }
-
-/* ---------- 详情分区 ---------- */
-.xu_detail-section { margin-top: 16px; }
-.xu_detail-section h3 { display: flex; align-items: center; gap: 8px; }
-.xu_detail-text p + p { margin-top: 10px; }
-.xu_section-sub { color: var(--xu_muted); font-size: 13px; font-weight: 400; }
-.xu_catalog p { position: relative; padding-left: 14px; }
-.xu_catalog p::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 12px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--xu_green);
+/* ========== 加载态 ========== */
+.xu_detail_loading {
+  padding: 60px 0;
+  text-align: center;
+  color: var(--xu_muted);
+  font-size: 14px;
 }
 
-/* ---------- AI 导读 ---------- */
-.xu_ai-guide__head h3 { margin-bottom: 0; }
-.xu_ai-guide__body { min-height: 24px; }
-.xu_ai-guide__tags { flex-wrap: wrap; }
-.xu_ai-guide__badge--fallback { background: var(--xu_accent); }
+/* ========== 图书信息区 ========== */
+.xu_detail_hero {
+  display: flex;
+  gap: 24px;
+  padding: 6px 0 24px;
+  border-bottom: 1px solid var(--xu_line);
+}
 
-/* ---------- 书评 ---------- */
-.xu_review__content { white-space: pre-wrap; }
-.xu_review__stars { margin-top: 2px; font-size: 12px; }
-.xu_review__stars .xu-icon { margin-right: 1px; color: #dcdcdc; }
-.xu_review__stars .xu-icon--fill { color: #f0a500; }
-.xu_review__stars em { margin-left: 6px; color: var(--xu_accent); font-style: normal; font-weight: 600; }
-.xu_review__foot .xu-icon { font-size: 12px; }
-.xu_review__foot .xu-icon--fill { color: var(--xu_danger); }
+.xu_detail_cover_link {
+  flex: none;
+}
 
-/* ---------- 相关推荐 ---------- */
-.xu_related {
+.xu_detail_cover {
+  width: 200px;
+  height: 280px;
+  object-fit: cover;
+  border: 1px solid var(--xu_card_line);
+  background: #fafafa;
+  transition: box-shadow .2s ease;
+}
+
+.xu_detail_cover_link:hover .xu_detail_cover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+
+.xu_detail_info {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_detail_title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--xu_title);
+}
+
+.xu_detail_sub {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--xu_text_soft);
+}
+
+.xu_detail_meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.xu_detail_meta li {
+  width: 50%;
+  padding: 3px 0;
+  font-size: 13px;
+  color: var(--xu_text_soft);
+}
+
+.xu_detail_meta em {
+  display: inline-block;
+  width: 58px;
+  color: var(--xu_muted);
+  font-style: normal;
+}
+
+.xu_detail_meta a {
+  color: var(--xu_link);
+}
+
+.xu_detail_meta .xu_book_price {
+  color: var(--xu_price);
+}
+
+.xu_detail_rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #f0f0f0;
+}
+
+.xu_detail_rating .xu_stars {
+  font-size: 15px;
+}
+
+.xu_detail_score {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--xu_price);
+}
+
+.xu_detail_views {
+  margin-left: 6px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_detail_info .xu_tags {
+  margin-top: 12px;
+}
+
+.xu_detail_actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.xu_detail_actions .xu_btn {
+  height: 36px;
+}
+
+.xu_btn_fav .xu_icon {
+  font-size: 15px;
+}
+
+/* ========== AI 导读 ========== */
+.xu_ai_panel {
+  margin-top: 20px;
+  border-color: #dbead6;
+  background: #fcfdf9;
+}
+
+.xu_ai_panel .xu_panel_title {
+  border-bottom-color: #e3efdd;
+}
+
+.xu_ai_source {
+  padding: 1px 8px;
+  border-radius: 2px;
+  background: var(--xu_green_bg);
+  color: var(--xu_green);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.xu_ai_source.xu_ai_source_fallback {
+  background: #f4f4f4;
+  color: var(--xu_text_soft);
+}
+
+.xu_ai_btn {
+  margin-left: auto;
+  height: 32px;
+}
+
+.xu_ai_btn.is_loading {
+  opacity: .7;
+  cursor: wait;
+}
+
+.xu_ai_body {
+  min-height: 48px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--xu_text);
+}
+
+.xu_ai_hint {
+  color: var(--xu_muted);
+  font-size: 13px;
+}
+
+.xu_ai_text {
+  white-space: pre-wrap;
+}
+
+.xu_ai_error {
+  color: var(--xu_error);
+  font-size: 13px;
+}
+
+.xu_ai_body .xu_tags {
+  margin-top: 10px;
+}
+
+/* ========== 内容简介 ========== */
+.xu_intro_panel {
+  margin-top: 20px;
+}
+
+.xu_intro_text {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--xu_text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.xu_intro_text:first-of-type {
+  margin-top: 4px;
+}
+
+/* ========== 书评 ========== */
+.xu_review_panel {
+  margin-top: 20px;
+}
+
+.xu_review_item {
   display: flex;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--xu_line);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--xu_line);
 }
-.xu_related:last-child { border-bottom: 0; }
-.xu_related__cover {
+
+.xu_review_item:last-child {
+  border-bottom: 0;
+}
+
+.xu_review_avatar {
   flex: none;
-  width: 62px;
-  height: 84px;
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--xu_green_soft);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--xu_line);
+  background: #fafafa;
 }
-.xu_related__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.xu_related__title {
-  overflow: hidden;
-  font-size: 14px;
+
+.xu_review_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_review_head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--xu_muted);
+}
+
+.xu_review_nick {
+  font-size: 13px;
+  color: var(--xu_link);
+}
+
+.xu_review_rating {
+  color: var(--xu_price);
   font-weight: 600;
+}
+
+.xu_review_content {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--xu_text);
+}
+
+.xu_review_foot {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--xu_muted);
+}
+
+.xu_review_empty {
+  padding: 30px 0;
+  text-align: center;
+  color: var(--xu_muted);
+  font-size: 13px;
+}
+
+/* ========== 写书评表单 ========== */
+.xu_review_form_wrap {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--xu_card_line);
+  background: #fcfcfc;
+}
+
+.xu_review_form_title {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--xu_title);
+}
+
+.xu_review_form_wrap .xu_select {
+  width: 140px;
+}
+
+.xu_review_form_wrap .xu_textarea {
+  width: 100%;
+}
+
+.xu_field_hint {
+  margin-top: 6px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_field_hint.xu_field_hint_error {
+  color: var(--xu_error);
+}
+
+.xu_review_login {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--xu_text_soft);
+}
+
+/* ========== 相关推荐 ========== */
+.xu_related_panel {
+  margin-top: 20px;
+}
+
+.xu_related_list {
+  display: flex;
+  gap: 12px;
+}
+
+.xu_related_card {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--xu_line);
+  text-align: center;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.xu_related_card:hover {
+  transform: translateY(-2px);
+  border-color: #dcdcdc;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .09);
+  text-decoration: none;
+}
+
+.xu_related_card img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border: 1px solid var(--xu_line);
+  background: #fafafa;
+}
+
+.xu_related_title {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--xu_link);
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.xu_related:hover .xu_related__title { color: var(--xu_green); }
-.xu_related__author { color: var(--xu_muted); font-size: 12px; }
 
-/* ---------- 空状态 ---------- */
-.xu_detail-empty { margin-top: 16px; background: #fff; border: 1px solid var(--xu_line); border-radius: 8px; }
-.xu_detail-empty .xu_btn { margin-top: 14px; }
+.xu_related_meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--xu_muted);
+}
 
-/* ---------- 写书评弹窗 ---------- */
-.xu_modal__body .xu_field__error:empty { min-height: 0; }
-.xu_modal__body .xu_textarea { min-height: 120px; }
+/* ========== 侧栏 ========== */
+.xu_side_meta {
+  font-size: 13px;
+  color: var(--xu_text_soft);
+}
+
+.xu_side_meta li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  line-height: 1.7;
+}
+
+.xu_side_meta em {
+  flex: none;
+  width: 58px;
+  color: var(--xu_muted);
+  font-style: normal;
+}
+
+.xu_side_meta span {
+  min-width: 0;
+  word-break: break-all;
+}
+
+.xu_side_rank_item {
+  display: flex;
+  gap: 7px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  border-bottom: 1px dashed #f2f2f2;
+}
+
+.xu_side_rank_item:last-child {
+  border-bottom: 0;
+}
+
+.xu_side_rank_num {
+  flex: none;
+  width: 16px;
+  color: #bbbbbb;
+  font-style: italic;
+}
+
+.xu_side_rank_item:nth-child(-n+3) .xu_side_rank_num {
+  color: var(--xu_price);
+  font-weight: 700;
+}
+
+.xu_side_rank_body {
+  min-width: 0;
+}
+
+.xu_side_rank_title {
+  display: block;
+  color: var(--xu_link);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xu_side_rank_meta {
+  display: block;
+  color: var(--xu_muted);
+  font-size: 12px;
+}

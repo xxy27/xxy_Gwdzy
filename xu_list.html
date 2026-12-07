@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图书列表 · 豆瓣读书复刻 | 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./css/xu_list.css">
+</head>
+<body class="xu_site">
+  <header class="xu_site_header">
+    <div class="xu_header_top">
+      <div class="xu_wrap">
+        <ul>
+          <li><a href="./index.html">豆瓣</a></li><li><a href="./index.html">读书</a></li>
+          <li><a href="#">电影</a></li><li><a href="#">音乐</a></li><li><a href="#">播客</a></li>
+          <li><a href="#">同城</a></li><li><a href="#">小组</a></li><li><a href="#">阅读</a></li>
+          <li><a href="#">FM</a></li><li><a href="#">时间</a></li><li><a href="#">豆品</a></li>
+        </ul>
+        <div class="xu_header_user" data-xu-user></div>
+      </div>
+    </div>
+    <div class="xu_header_brand">
+      <div class="xu_wrap">
+        <a class="xu_header_logo" href="./index.html">豆瓣读书</a>
+        <form class="xu_header_search">
+          <input type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书">
+          <button type="submit"><img src="./images/douban/search.png" alt="搜索"></button>
+        </form>
+        <a class="xu_header_annual" href="./xu_ranking.html"><img src="./images/douban/title.png" alt="2025年度读书榜单"></a>
+      </div>
+    </div>
+    <div class="xu_sub_nav">
+      <div class="xu_wrap">
+        <ul>
+          <li><a data-xu-nav href="./index.html">首页</a></li>
+          <li><a data-xu-nav href="./xu_list.html">图书</a></li>
+          <li><a data-xu-nav href="./xu_ranking.html">榜单</a></li>
+          <li><a data-xu-nav href="./xu_news.html">资讯</a></li>
+          <li><a data-xu-nav href="./xu_about.html">关于</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="xu_wrap">
+    <div class="xu_crumb">
+      <a href="./index.html">首页</a><span class="xu_crumb_sep">›</span><span>图书</span>
+    </div>
+
+    <div class="xu_layout">
+      <div class="xu_main_col">
+        <h1 class="xu_list_title" id="xuListTitle">全部图书</h1>
+
+        <div class="xu_filter_bar">
+          <div class="xu_filter_row">
+            <span class="xu_filter_label">分类</span>
+            <div class="xu_list_filter_items" id="xuCategoryFilter"></div>
+          </div>
+          <div class="xu_filter_row">
+            <span class="xu_filter_label">排序</span>
+            <div class="xu_list_filter_items" id="xuSortFilter"></div>
+            <span class="xu_filter_count" id="xuListCount">加载中…</span>
+          </div>
+        </div>
+
+        <div id="xuListHolder" aria-live="polite"></div>
+        <div class="xu_pager" id="xuPager"></div>
+      </div>
+
+      <aside class="xu_side_col">
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">热门分类</h2>
+          <div class="xu_side_cats" id="xuSideCats">
+            <span class="xu_side_text">分类加载中…</span>
+          </div>
+        </section>
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">高分榜</h2>
+          <div id="xuSideRank"><p class="xu_side_text">榜单加载中…</p></div>
+        </section>
+        <section class="xu_side_block">
+          <h2 class="xu_side_title">页面说明</h2>
+          <p class="xu_side_text">这里汇集了站内全部图书，可按分类筛选、按评分或价格排序。点击图书卡片进入详情页，查看内容简介、读者书评与 AI 导读。</p>
+          <p class="xu_side_text">筛选条件会同步到地址栏，刷新或分享链接后仍可保留当前分类、排序与页码。</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="xu_footer">
+    <div class="xu_wrap">
+      <div class="xu_footer_links">
+        <a href="./xu_pages.html">项目页面</a><a href="./xu_list.html">全部图书</a>
+        <a href="./xu_ranking.html">排行榜</a><a href="./xu_news.html">图书资讯</a>
+        <a href="./xu_about.html">关于本站</a>
+      </div>
+      <p>徐昕妤 · 24001010927 · 高级网页设计课程项目</p>
+      <p class="xu_footer_meta">技术栈：原生 HTML / CSS / JavaScript · Supabase · ECharts · DeepSeek ｜ © 2026 豆瓣读书复刻站，仅用于课程学习</p>
+    </div>
+  </footer>
+
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script src="./js/xu_list.js"></script>
+</body>
+</html>

@@ -3,453 +3,226 @@
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
 
-(function () {
+/**
+ * 首页数据渲染：新书速递、每月热门榜、畅销榜、电子图书、热门标签、图书资讯。
+ * 接口失败时保留 HTML 中的静态降级内容，不出现白屏。
+ */
+(function (window, document) {
   "use strict";
 
-  var xu_page = document.body.getAttribute("data-xu-page") || "";
+  var xu_default_cover = "./images/books/xu_book_01.svg";
+  var xu_news_image = "./images/douban/6.png";
 
-  /* ==================== Canvas 粒子背景 ==================== */
-  function xu_initParticles() {
-    var xu_canvas = document.getElementById("xuCanvas");
-    if (!xu_canvas) {
-      console.error("[首页] 未找到 Canvas 背景元素 #xuCanvas");
-      return;
-    }
-    var xu_ctx = xu_canvas.getContext("2d");
-    if (!xu_ctx) {
-      console.error("[首页] 当前浏览器不支持 Canvas 2D 上下文");
-      return;
-    }
-
-    var xu_dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var xu_width = 0;
-    var xu_height = 0;
-    var xu_particles = [];
-    var xu_frameId = null;
-    var xu_linkDistance = 130;
-    var xu_palette = ["46, 125, 91", "143, 199, 168"];
-    var xu_reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function xu_random(xu_min, xu_max) {
-      return xu_min + Math.random() * (xu_max - xu_min);
-    }
-
-    function xu_count() {
-      var xu_area = xu_width * xu_height;
-      return Math.max(30, Math.min(80, Math.round(xu_area / 24000)));
-    }
-
-    function xu_createParticle() {
-      return {
-        x: xu_random(0, xu_width),
-        y: xu_random(0, xu_height),
-        vx: xu_random(-0.22, 0.22),
-        vy: xu_random(-0.22, 0.22),
-        radius: xu_random(1.6, 3.6),
-        alpha: xu_random(0.25, 0.6),
-        color: xu_palette[Math.floor(Math.random() * xu_palette.length)]
-      };
-    }
-
-    function xu_resize() {
-      xu_width = window.innerWidth;
-      xu_height = window.innerHeight;
-      xu_canvas.width = Math.round(xu_width * xu_dpr);
-      xu_canvas.height = Math.round(xu_height * xu_dpr);
-      xu_ctx.setTransform(xu_dpr, 0, 0, xu_dpr, 0, 0);
-
-      var xu_target = xu_count();
-      xu_particles = [];
-      for (var xu_i = 0; xu_i < xu_target; xu_i += 1) {
-        xu_particles.push(xu_createParticle());
-      }
-    }
-
-    function xu_drawGlow() {
-      var xu_gradient = xu_ctx.createRadialGradient(
-        xu_width * 0.18, xu_height * 0.16, 0,
-        xu_width * 0.18, xu_height * 0.16, Math.max(xu_width, xu_height) * 0.55
-      );
-      xu_gradient.addColorStop(0, "rgba(143, 199, 168, 0.20)");
-      xu_gradient.addColorStop(1, "rgba(143, 199, 168, 0)");
-      xu_ctx.fillStyle = xu_gradient;
-      xu_ctx.fillRect(0, 0, xu_width, xu_height);
-    }
-
-    function xu_drawFrame() {
-      xu_ctx.clearRect(0, 0, xu_width, xu_height);
-      xu_drawGlow();
-
-      xu_particles.forEach(function (xu_particle) {
-        xu_particle.x += xu_particle.vx;
-        xu_particle.y += xu_particle.vy;
-
-        if (xu_particle.x < -20 || xu_particle.x > xu_width + 20) {
-          xu_particle.vx = -xu_particle.vx;
-        }
-        if (xu_particle.y < -20 || xu_particle.y > xu_height + 20) {
-          xu_particle.vy = -xu_particle.vy;
-        }
-
-        xu_ctx.beginPath();
-        xu_ctx.arc(xu_particle.x, xu_particle.y, xu_particle.radius, 0, Math.PI * 2);
-        xu_ctx.fillStyle = "rgba(" + xu_particle.color + ", " + xu_particle.alpha + ")";
-        xu_ctx.fill();
-      });
-
-      for (var xu_i = 0; xu_i < xu_particles.length; xu_i += 1) {
-        for (var xu_j = xu_i + 1; xu_j < xu_particles.length; xu_j += 1) {
-          var xu_a = xu_particles[xu_i];
-          var xu_b = xu_particles[xu_j];
-          var xu_dx = xu_a.x - xu_b.x;
-          var xu_dy = xu_a.y - xu_b.y;
-          var xu_distance = Math.sqrt(xu_dx * xu_dx + xu_dy * xu_dy);
-
-          if (xu_distance < xu_linkDistance) {
-            var xu_opacity = (1 - xu_distance / xu_linkDistance) * 0.18;
-            xu_ctx.beginPath();
-            xu_ctx.moveTo(xu_a.x, xu_a.y);
-            xu_ctx.lineTo(xu_b.x, xu_b.y);
-            xu_ctx.strokeStyle = "rgba(143, 199, 168, " + xu_opacity + ")";
-            xu_ctx.lineWidth = 1;
-            xu_ctx.stroke();
-          }
-        }
-      }
-    }
-
-    function xu_loop() {
-      xu_drawFrame();
-      xu_frameId = window.requestAnimationFrame(xu_loop);
-    }
-
-    function xu_start() {
-      if (xu_frameId !== null) {
-        return;
-      }
-      xu_loop();
-    }
-
-    function xu_stop() {
-      if (xu_frameId === null) {
-        return;
-      }
-      window.cancelAnimationFrame(xu_frameId);
-      xu_frameId = null;
-    }
-
-    xu_resize();
-    xu_drawFrame();
-
-    if (xu_reducedMotion) {
-      console.log("[首页] 检测到 prefers-reduced-motion，粒子背景使用静态绘制");
-    } else {
-      xu_start();
-    }
-
-    window.addEventListener("resize", function () {
-      xu_resize();
-      if (xu_reducedMotion) {
-        xu_drawFrame();
-      }
-    });
-
-    document.addEventListener("visibilitychange", function () {
-      if (xu_reducedMotion) {
-        return;
-      }
-      if (document.hidden) {
-        xu_stop();
-      } else {
-        xu_start();
-      }
-    });
-
-    console.log("[首页] Canvas 粒子背景已初始化，粒子数量：", xu_particles.length);
+  function xu_cover(xu_book) {
+    return xu_book.xu_cover || xu_default_cover;
   }
 
-  /* ==================== 首页轮播 ==================== */
-  function xu_initBanner() {
-    var xu_banner = document.getElementById("xuBanner");
-    if (!xu_banner) {
-      return;
-    }
-    var xu_slides = Array.prototype.slice.call(xu_banner.querySelectorAll(".xu_banner__slide"));
-    var xu_dots = Array.prototype.slice.call(xu_banner.querySelectorAll(".xu_banner__dot"));
-    var xu_prev = document.getElementById("xuBannerPrev");
-    var xu_next = document.getElementById("xuBannerNext");
-    var xu_index = 0;
-    var xu_timer = null;
-
-    if (!xu_slides.length) {
-      console.error("[首页] 未找到轮播内容 .xu_banner__slide");
-      return;
-    }
-
-    function xu_show(xu_target) {
-      xu_index = (xu_target + xu_slides.length) % xu_slides.length;
-      xu_slides.forEach(function (xu_slide, xu_i) {
-        xu_slide.classList.toggle("xu_is-active", xu_i === xu_index);
-      });
-      xu_dots.forEach(function (xu_dot, xu_i) {
-        xu_dot.classList.toggle("xu_is-active", xu_i === xu_index);
-      });
-    }
-
-    function xu_stopAuto() {
-      if (xu_timer !== null) {
-        window.clearInterval(xu_timer);
-        xu_timer = null;
-      }
-    }
-
-    function xu_startAuto() {
-      xu_stopAuto();
-      xu_timer = window.setInterval(function () {
-        xu_show(xu_index + 1);
-      }, 4000);
-    }
-
-    if (xu_prev) {
-      xu_prev.addEventListener("click", function () {
-        xu_show(xu_index - 1);
-        xu_startAuto();
-      });
-    }
-    if (xu_next) {
-      xu_next.addEventListener("click", function () {
-        xu_show(xu_index + 1);
-        xu_startAuto();
-      });
-    }
-    xu_dots.forEach(function (xu_dot) {
-      xu_dot.addEventListener("click", function () {
-        xu_show(Number(xu_dot.getAttribute("data-index")) || 0);
-        xu_startAuto();
-      });
-    });
-
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) {
-        xu_stopAuto();
-      } else {
-        xu_startAuto();
-      }
-    });
-
-    xu_show(0);
-    xu_startAuto();
-    console.log("[首页] 轮播已初始化，共 " + xu_slides.length + " 张，自动切换间隔 4000ms");
+  function xu_book_url(xu_book) {
+    return "./xu_detail.html?id=" + encodeURIComponent(xu_book.id);
   }
 
-  /* ==================== 骨架屏与空状态 ==================== */
-  function xu_skeletonCards(xu_count) {
-    var xu_html = "";
+  function xu_5stars(xu_rating) {
+    return window.xu_stars ? window.xu_stars(xu_rating) : "★★★★★";
+  }
+
+  function xu_sk_cards(xu_count) {
+    var xu_html = '<div class="xu_home_skeleton">';
     for (var xu_i = 0; xu_i < xu_count; xu_i += 1) {
-      xu_html += '<div class="xu_home-skl-card">' +
-        '<div class="xu_home-skl-card__cover xu_skeleton"></div>' +
-        '<div class="xu_home-skl-line xu_skeleton"></div>' +
-        '<div class="xu_home-skl-line xu_home-skl-line--short xu_skeleton"></div>' +
-        '</div>';
+      xu_html += '<div class="xu_home_sk_card"></div>';
     }
-    return xu_html;
+    return xu_html + "</div>";
   }
 
-  function xu_skeletonCats(xu_count) {
+  /* ---------- 新书速递：2 行 × 5 ---------- */
+  function xu_render_new_books(xu_list) {
+    var xu_box = document.getElementById("xuNewBooks");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
     var xu_html = "";
-    for (var xu_i = 0; xu_i < xu_count; xu_i += 1) {
-      xu_html += '<span class="xu_cat-skl xu_skeleton"></span>';
-    }
-    return xu_html;
-  }
-
-  function xu_skeletonRows(xu_count) {
-    var xu_html = "";
-    for (var xu_i = 0; xu_i < xu_count; xu_i += 1) {
-      xu_html += '<div class="xu_home-skl-row">' +
-        '<span class="xu_home-skl-thumb xu_skeleton"></span>' +
-        '<span class="xu_home-skl-rows">' +
-          '<span class="xu_home-skl-line xu_skeleton"></span>' +
-          '<span class="xu_home-skl-line xu_home-skl-line--short xu_skeleton"></span>' +
-        '</span>' +
-        '</div>';
-    }
-    return xu_html;
-  }
-
-  function xu_emptyHtml(xu_text) {
-    return '<div class="xu_home-empty">' + XU.escape(xu_text) + '</div>';
-  }
-
-  /* ==================== 分类快捷入口 ==================== */
-  async function xu_loadCategories() {
-    var xu_container = document.getElementById("xuCatNav");
-    if (!xu_container) {
-      return;
-    }
-    xu_container.innerHTML = xu_skeletonCats(8);
-
-    try {
-      var xu_data = await XU.api.get("/categories/list");
-      console.log("[首页] 分类接口返回：", xu_data);
-      var xu_list = Array.isArray(xu_data) ? xu_data : (xu_data && xu_data.list) || [];
-
-      if (!xu_list.length) {
-        xu_container.innerHTML = xu_emptyHtml("暂无分类数据");
-        return;
+    for (var xu_row = 0; xu_row < 2; xu_row += 1) {
+      var xu_slice = xu_list.slice(xu_row * 5, xu_row * 5 + 5);
+      if (!xu_slice.length) {
+        break;
       }
-
-      var xu_icons = ["book", "category", "chart", "star", "heart", "comment", "user", "search"];
-      xu_container.innerHTML = xu_list.map(function (xu_item, xu_i) {
-        return '<a href="./list.html?category=' + encodeURIComponent(xu_item.id) + '">' +
-          XU.icon(xu_icons[xu_i % xu_icons.length]) +
-          '<span>' + XU.escape(xu_item.xu_name) + '</span>' +
-          '</a>';
-      }).join("");
-    } catch (xu_err) {
-      console.error("[首页] 分类加载失败：", xu_err);
-      XU.toast("网络开小差了，请稍后重试", "error");
-      xu_container.innerHTML = xu_emptyHtml("分类暂时加载失败，请稍后重试");
-    }
-  }
-
-  /* ==================== 热门图书 ==================== */
-  async function xu_loadHotBooks() {
-    var xu_container = document.getElementById("xuHotBooks");
-    if (!xu_container) {
-      return;
-    }
-    xu_container.innerHTML = xu_skeletonCards(8);
-
-    try {
-      var xu_data = await XU.api.get("/books/list", { sort: "views", size: 8 });
-      console.log("[首页] 热门图书接口返回：", xu_data);
-      XU.layout.renderBooks(xu_container, (xu_data && xu_data.list) || []);
-    } catch (xu_err) {
-      console.error("[首页] 热门图书加载失败：", xu_err);
-      XU.toast("网络开小差了，请稍后重试", "error");
-      XU.layout.renderBooks(xu_container, []);
-    }
-  }
-
-  /* ==================== 新书速递 ==================== */
-  async function xu_loadNewBooks() {
-    var xu_container = document.getElementById("xuNewBooks");
-    if (!xu_container) {
-      return;
-    }
-    xu_container.innerHTML = xu_skeletonRows(5);
-
-    try {
-      var xu_data = await XU.api.get("/books/list", { sort: "new", size: 5 });
-      console.log("[首页] 新书速递接口返回：", xu_data);
-      var xu_list = (xu_data && xu_data.list) || [];
-
-      if (!xu_list.length) {
-        xu_container.innerHTML = xu_emptyHtml("暂无新书，请稍后再来看看");
-        return;
-      }
-
-      xu_container.innerHTML = xu_list.map(function (xu_book) {
-        var xu_category = xu_book.xu_category_name ? " · " + XU.escape(xu_book.xu_category_name) : "";
-        return '<a class="xu_new-item xu_anim-up" href="./detail.html?id=' + XU.escape(xu_book.id) + '">' +
-          '<img src="' + XU.cover(xu_book.xu_cover) + '" alt="' + XU.escape(xu_book.xu_title) + '" loading="lazy">' +
-          '<div class="xu_new-item__body">' +
-            '<div class="xu_new-item__title">' + XU.escape(xu_book.xu_title) + '</div>' +
-            '<div class="xu_new-item__desc">' + XU.escape(xu_book.xu_author) + xu_category + '</div>' +
-            '<div class="xu_new-item__meta">' +
-              '<span class="xu_rating">' + XU.icon("star", "xu-icon--fill") + Number(xu_book.xu_rating || 0).toFixed(1) + '</span>' +
-              '<span>' + Number(xu_book.xu_rating_count || 0) + ' 人评价</span>' +
-            '</div>' +
-          '</div>' +
-          '</a>';
-      }).join("");
-    } catch (xu_err) {
-      console.error("[首页] 新书速递加载失败：", xu_err);
-      XU.toast("网络开小差了，请稍后重试", "error");
-      xu_container.innerHTML = xu_emptyHtml("新书速递暂时加载失败，请稍后重试");
-    }
-  }
-
-  /* ==================== 阅读榜单 Top5 ==================== */
-  async function xu_loadRank() {
-    var xu_container = document.getElementById("xuRankList");
-    if (!xu_container) {
-      return;
-    }
-    xu_container.innerHTML = xu_skeletonRows(5);
-
-    try {
-      var xu_data = await XU.api.get("/books/list", { sort: "rating", size: 5 });
-      console.log("[首页] 阅读榜单接口返回：", xu_data);
-      var xu_list = (xu_data && xu_data.list) || [];
-
-      if (!xu_list.length) {
-        xu_container.innerHTML = xu_emptyHtml("暂无榜单数据");
-        return;
-      }
-
-      xu_container.innerHTML = xu_list.map(function (xu_book, xu_i) {
-        return '<a class="xu_rank-item" href="./detail.html?id=' + XU.escape(xu_book.id) + '">' +
-          '<span class="xu_rank-item__no">' + (xu_i + 1) + '</span>' +
-          '<span class="xu_rank-item__title">' + XU.escape(xu_book.xu_title) + '</span>' +
-          '<span class="xu_rank-item__score">' + Number(xu_book.xu_rating || 0).toFixed(1) + '</span>' +
-          '</a>';
-      }).join("");
-    } catch (xu_err) {
-      console.error("[首页] 阅读榜单加载失败：", xu_err);
-      XU.toast("网络开小差了，请稍后重试", "error");
-      xu_container.innerHTML = xu_emptyHtml("阅读榜单暂时加载失败，请稍后重试");
-    }
-  }
-
-  /* ==================== 关于页 FAQ 手风琴 ==================== */
-  function xu_initFaq() {
-    var xu_items = Array.prototype.slice.call(document.querySelectorAll(".xu_faq-item"));
-    if (!xu_items.length) {
-      return;
-    }
-    console.log("[关于页] FAQ 手风琴已初始化，共 " + xu_items.length + " 条");
-
-    xu_items.forEach(function (xu_item) {
-      var xu_btn = xu_item.querySelector(".xu_faq-q");
-      if (!xu_btn) {
-        return;
-      }
-      xu_btn.addEventListener("click", function () {
-        var xu_wasOpen = xu_item.classList.contains("xu_is-open");
-        xu_items.forEach(function (xu_other) {
-          xu_other.classList.remove("xu_is-open");
-          var xu_otherBtn = xu_other.querySelector(".xu_faq-q");
-          if (xu_otherBtn) {
-            xu_otherBtn.setAttribute("aria-expanded", "false");
-          }
-        });
-        if (!xu_wasOpen) {
-          xu_item.classList.add("xu_is-open");
-          xu_btn.setAttribute("aria-expanded", "true");
-        }
+      xu_html += '<div class="xu_home_cards">';
+      xu_slice.forEach(function (xu_book) {
+        xu_html += '<a class="xu_home_card" href="' + xu_book_url(xu_book) + '">' +
+          '<img src="' + window.xu_escape_html(xu_cover(xu_book)) + '" alt="' + window.xu_escape_html(xu_book.xu_title) + '">' +
+          "<p>" + window.xu_escape_html(xu_book.xu_title) + "</p>" +
+          '<p class="xu_home_author">' + window.xu_escape_html(xu_book.xu_author || "佚名") + "</p>" +
+        "</a>";
       });
+      xu_html += "</div>";
+    }
+    xu_box.innerHTML = xu_html;
+  }
+
+  /* ---------- 每月热门榜：2 列 × 5 行 ---------- */
+  function xu_render_month_rank(xu_list) {
+    var xu_box = document.getElementById("xuMonthRank");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
+    xu_box.innerHTML = xu_list.slice(0, 10).map(function (xu_book, xu_index) {
+      var xu_tags = Array.isArray(xu_book.xu_tags) ? xu_book.xu_tags : [];
+      var xu_tag = xu_tags[0] || xu_book.xu_category_name || "图书";
+      return '<a class="xu_home_rank_row" href="' + xu_book_url(xu_book) + '">' +
+        '<div class="xu_home_rank_num">' + (xu_index + 1) + "</div>" +
+        '<img src="' + window.xu_escape_html(xu_cover(xu_book)) + '" alt="' + window.xu_escape_html(xu_book.xu_title) + '">' +
+        '<div class="xu_home_rank_info">' +
+          '<div class="xu_home_book_name">' + window.xu_escape_html(xu_book.xu_title) + "</div>" +
+          '<div class="xu_home_star">' + xu_5stars(xu_book.xu_rating) + " " + window.xu_escape_html(xu_book.xu_rating) + "</div>" +
+          '<div class="xu_home_author">作者：' + window.xu_escape_html(xu_book.xu_author || "佚名") + "</div>" +
+          '<span class="xu_home_tag">' + window.xu_escape_html(xu_tag) + "</span>" +
+        "</div>" +
+      "</a>";
+    }).join("");
+  }
+
+  /* ---------- 电子图书 ---------- */
+  function xu_render_ebooks(xu_list) {
+    var xu_box = document.getElementById("xuEbookCards");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
+    xu_box.innerHTML = xu_list.slice(0, 5).map(function (xu_book) {
+      return '<a class="xu_home_ebook_card" href="' + xu_book_url(xu_book) + '">' +
+        '<img src="' + window.xu_escape_html(xu_cover(xu_book)) + '" alt="' + window.xu_escape_html(xu_book.xu_title) + '">' +
+        "<p>" + window.xu_escape_html(xu_book.xu_title) + "</p>" +
+        '<p class="xu_home_price">' + window.xu_format_price(xu_book.xu_price) + "元</p>" +
+      "</a>";
+    }).join("");
+  }
+
+  /* ---------- 畅销榜 ---------- */
+  function xu_render_best(xu_list) {
+    var xu_box = document.getElementById("xuBestList");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
+    xu_box.innerHTML = xu_list.slice(0, 5).map(function (xu_book, xu_index) {
+      return '<div class="xu_home_best_item">' +
+        '<span class="xu_home_best_book">' +
+          '<span class="xu_home_best_num">' + (xu_index + 1) + ".</span>" +
+          '<a class="xu_home_best_title" href="' + xu_book_url(xu_book) + '">' + window.xu_escape_html(xu_book.xu_title) + "</a>" +
+          '<span class="xu_home_best_author">' + window.xu_escape_html(xu_book.xu_author || "佚名") + "</span>" +
+        "</span>" +
+        '<a class="xu_home_buy_link" href="' + xu_book_url(xu_book) + '">去购买</a>' +
+      "</div>";
+    }).join("");
+  }
+
+  /* ---------- 热门标签 ---------- */
+  function xu_render_tags(xu_list) {
+    var xu_box = document.getElementById("xuHotTags");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
+    var xu_html = xu_list.slice(0, 8).map(function (xu_cat) {
+      return '<a href="./xu_list.html?category=' + encodeURIComponent(xu_cat.id) + '">' +
+        window.xu_escape_html(xu_cat.xu_name) + "</a>";
+    }).join("");
+    xu_html += '<a href="./xu_list.html">更多</a>';
+    xu_box.innerHTML = xu_html;
+  }
+
+  /* ---------- 图书资讯（置顶 1 条） ---------- */
+  function xu_render_news(xu_list) {
+    var xu_box = document.getElementById("xuNewsBox");
+    if (!xu_box || !xu_list.length) {
+      return;
+    }
+    var xu_item = xu_list[0];
+    xu_box.innerHTML = '<div class="xu_home_news_item">' +
+      '<div class="xu_home_news_text">' +
+        "<h3><a href=\"./xu_news.html\">" + window.xu_escape_html(xu_item.xu_title) + "</a></h3>" +
+        '<div class="xu_home_source">' + window.xu_escape_html(xu_item.xu_source || "豆瓣读书") + "</div>" +
+        "<p>" + window.xu_escape_html(xu_item.xu_summary || "") + "</p>" +
+      "</div>" +
+      '<img src="' + window.xu_escape_html(xu_item.xu_cover || xu_news_image) + '" alt="图书资讯">' +
+    "</div>";
+  }
+
+  function xu_restore_fallback(xu_box, xu_fallback) {
+    if (xu_box && xu_fallback) {
+      xu_box.innerHTML = xu_fallback;
+    }
+  }
+
+  function xu_load_block(xu_box_id, xu_request_fn, xu_render_fn) {
+    var xu_box = document.getElementById(xu_box_id);
+    var xu_fallback = xu_box ? xu_box.innerHTML : "";
+    if (xu_box) {
+      xu_box.innerHTML = xu_sk_cards(5);
+    }
+    xu_request_fn().then(function (xu_payload) {
+      if (xu_payload.code !== 0 || !xu_payload.data) {
+        console.error("[xu_home] 模块加载失败，使用静态降级内容：", xu_box_id, xu_payload);
+        xu_restore_fallback(xu_box, xu_fallback);
+        return;
+      }
+      var xu_data = xu_payload.data;
+      var xu_list = xu_data.list || xu_data;
+      if (!Array.isArray(xu_list) || !xu_list.length) {
+        xu_restore_fallback(xu_box, xu_fallback);
+        return;
+      }
+      xu_render_fn(xu_list);
+    }).catch(function (xu_err) {
+      console.error("[xu_home] 模块异常：", xu_box_id, xu_err);
+      xu_restore_fallback(xu_box, xu_fallback);
     });
   }
 
-  /* ==================== 启动 ==================== */
-  function xu_boot() {
-    if (xu_page === "home") {
-      xu_initParticles();
-      xu_initBanner();
-      xu_loadCategories();
-      xu_loadHotBooks();
-      xu_loadNewBooks();
-      xu_loadRank();
-    } else if (xu_page === "about") {
-      xu_initFaq();
-    }
+  function xu_init_home() {
+    xu_load_block("xuNewBooks", function () {
+      return window.xu_get_books({ sort: "new", size: 10, page: 1 });
+    }, xu_render_new_books);
+
+    xu_load_block("xuMonthRank", function () {
+      return window.xu_get_books({ sort: "views", size: 10, page: 1 });
+    }, xu_render_month_rank);
+
+    xu_load_block("xuEbookCards", function () {
+      return window.xu_get_books({ sort: "price", size: 5, page: 1 });
+    }, xu_render_ebooks);
+
+    xu_load_block("xuBestList", function () {
+      return window.xu_get_books({ sort: "views", size: 5, page: 1 });
+    }, xu_render_best);
+
+    xu_load_block("xuHotTags", function () {
+      return window.xu_get_categories();
+    }, xu_render_tags);
+
+    /* 资讯接口尚未上线时保留静态降级内容 */
+    var xu_news_box = document.getElementById("xuNewsBox");
+    var xu_news_fallback = xu_news_box ? xu_news_box.innerHTML : "";
+    window.xu_get_news({ size: 1, page: 1, isTop: true }).then(function (xu_payload) {
+      if (xu_payload.code !== 0 || !xu_payload.data) {
+        console.error("[xu_home] 图书资讯加载失败，使用静态降级内容：", xu_payload);
+        xu_restore_fallback(xu_news_box, xu_news_fallback);
+        return;
+      }
+      var xu_data = xu_payload.data;
+      var xu_list = xu_data.list || xu_data;
+      if (!Array.isArray(xu_list) || !xu_list.length) {
+        xu_restore_fallback(xu_news_box, xu_news_fallback);
+        return;
+      }
+      xu_render_news(xu_list);
+    }).catch(function (xu_err) {
+      console.error("[xu_home] 图书资讯异常：", xu_err);
+      xu_restore_fallback(xu_news_box, xu_news_fallback);
+    });
+
+    console.log("[xu_home] 首页数据模块已开始加载");
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", xu_boot);
+    document.addEventListener("DOMContentLoaded", xu_init_home);
   } else {
-    xu_boot();
+    xu_init_home();
   }
-})();
+})(window, document);

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目页面导航 | 豆瓣读书复刻 · 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_pages.css">
+</head>
+<body>
+  <canvas class="xu_canvas" id="xuCanvas"></canvas>
+
+  <div class="xu_shell">
+    <section class="xu_hero">
+      <div class="xu_avatar">徐</div>
+      <div class="xu_hero_main">
+        <p class="xu_eyebrow">DOUBAN BOOKS · COURSE PROJECT</p>
+        <h1 class="xu_name">豆瓣读书复刻站</h1>
+        <p class="xu_student">高级网页设计课程项目 · <strong>徐昕妤 · 24001010927</strong></p>
+      </div>
+      <div class="xu_hero_info">
+        <div class="xu_info_row">
+          <span class="xu_info_label">技术栈</span>
+          <span class="xu_info_value">原生 HTML / CSS / JS</span>
+        </div>
+        <div class="xu_info_row">
+          <span class="xu_info_label">后端</span>
+          <span class="xu_info_value">Supabase + Edge Functions</span>
+        </div>
+        <div class="xu_info_row">
+          <span class="xu_info_label">大模型</span>
+          <span class="xu_info_value">DeepSeek-V4-Flash</span>
+        </div>
+        <div class="xu_info_row">
+          <span class="xu_info_label">项目类型</span>
+          <span class="xu_badge">PC 端复刻</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="xu_nav_section">
+      <div class="xu_section_head">
+        <h2 class="xu_section_title">前台页面</h2>
+        <p class="xu_section_desc">共 10 个页面，覆盖首页、列表、详情、搜索、榜单、资讯、登录、注册、个人中心与关于页</p>
+      </div>
+      <div class="xu_nav_grid">
+        <a class="xu_nav_card" href="./index.html">
+          <span class="xu_card_icon">首</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">首页</span>
+            <span class="xu_card_desc">新书速递、每月热门榜、电子图书与图书资讯</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_list.html">
+          <span class="xu_card_icon">列</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">图书列表</span>
+            <span class="xu_card_desc">分类筛选、排序、卡片列表与分页</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_detail.html?id=1">
+          <span class="xu_card_icon">详</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">图书详情</span>
+            <span class="xu_card_desc">出版信息、内容简介、书评、相关推荐与 AI 导读</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_search.html?kw=文学">
+          <span class="xu_card_icon">搜</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">搜索结果</span>
+            <span class="xu_card_desc">关键词搜索、结果过滤、搜索历史与 AI 荐书</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_ranking.html">
+          <span class="xu_card_icon">榜</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">排行榜</span>
+            <span class="xu_card_desc">新书榜、畅销榜、好评榜选项卡切换</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_news.html">
+          <span class="xu_card_icon">讯</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">图书资讯</span>
+            <span class="xu_card_desc">资讯列表、分类筛选、置顶与搜索</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_login.html">
+          <span class="xu_card_icon">登</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">登录</span>
+            <span class="xu_card_desc">邮箱密码、Canvas 验证码与登录态保持</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_register.html">
+          <span class="xu_card_icon">注</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">注册</span>
+            <span class="xu_card_desc">昵称、邮箱、密码强度校验与自动登录</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_profile.html">
+          <span class="xu_card_icon">我</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">个人中心</span>
+            <span class="xu_card_desc">资料编辑、我的收藏与我的书评</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_about.html">
+          <span class="xu_card_icon">关</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">关于 / 帮助</span>
+            <span class="xu_card_desc">项目说明、技术栈、FAQ 与开发者信息</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="xu_nav_section">
+      <div class="xu_section_head">
+        <h2 class="xu_section_title">后台管理</h2>
+        <p class="xu_section_desc">需管理员账号登录，非管理员访问会提示无权限</p>
+      </div>
+      <div class="xu_nav_grid" id="xuAdminGrid">
+        <a class="xu_nav_card" href="./admin/index.html">
+          <span class="xu_card_icon">盘</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">仪表盘</span>
+            <span class="xu_card_desc">统计卡片与 ECharts 数据图表</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./admin/xu_books.html">
+          <span class="xu_card_icon">书</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">图书管理</span>
+            <span class="xu_card_desc">搜索、分页、新增、编辑与删除</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./admin/xu_categories.html">
+          <span class="xu_card_icon">类</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">分类管理</span>
+            <span class="xu_card_desc">分类维护与图书数量统计</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./admin/xu_reviews.html">
+          <span class="xu_card_icon">评</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">书评管理</span>
+            <span class="xu_card_desc">审核状态切换与内容维护</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./admin/xu_users.html">
+          <span class="xu_card_icon">人</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">用户管理</span>
+            <span class="xu_card_desc">角色、状态与资料维护</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+        <a class="xu_nav_card" href="./xu_prompt.html">
+          <span class="xu_card_icon">词</span>
+          <span class="xu_card_body">
+            <span class="xu_card_name">提示词记录</span>
+            <span class="xu_card_desc">开发过程中向 AI 发出的指令展示</span>
+          </span>
+          <span class="xu_card_arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="xu_footer">
+      <span>徐昕妤 · 24001010927 · 高级网页设计课程项目</span>
+      <span><a href="./index.html">返回豆瓣读书首页</a> ｜ <a href="https://github.com/xxy27/xxy_Gwdzy" target="_blank" rel="noopener">GitHub 仓库</a></span>
+    </footer>
+  </div>
+
+  <script>
+    /* 姓名：【徐昕妤】 | 学号：【24001010927】 | 时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash */
+    (function () {
+      "use strict";
+      var xu_canvas = document.getElementById("xuCanvas");
+      if (!xu_canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      var xu_ctx = xu_canvas.getContext("2d");
+      var xu_dots = [];
+      var xu_w = 0;
+      var xu_h = 0;
+
+      function xu_resize() {
+        xu_w = xu_canvas.width = window.innerWidth;
+        xu_h = xu_canvas.height = window.innerHeight;
+      }
+
+      function xu_seed() {
+        xu_dots = [];
+        for (var xu_i = 0; xu_i < 26; xu_i += 1) {
+          xu_dots.push({
+            x: Math.random() * xu_w,
+            y: Math.random() * xu_h,
+            r: 1 + Math.random() * 2.2,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35
+          });
+        }
+      }
+
+      function xu_draw() {
+        xu_ctx.clearRect(0, 0, xu_w, xu_h);
+        xu_dots.forEach(function (xu_dot) {
+          xu_dot.x += xu_dot.vx;
+          xu_dot.y += xu_dot.vy;
+          if (xu_dot.x < 0 || xu_dot.x > xu_w) { xu_dot.vx *= -1; }
+          if (xu_dot.y < 0 || xu_dot.y > xu_h) { xu_dot.vy *= -1; }
+          xu_ctx.beginPath();
+          xu_ctx.arc(xu_dot.x, xu_dot.y, xu_dot.r, 0, Math.PI * 2);
+          xu_ctx.fillStyle = "rgba(124, 92, 255, 0.22)";
+          xu_ctx.fill();
+        });
+        window.requestAnimationFrame(xu_draw);
+      }
+
+      xu_resize();
+      xu_seed();
+      xu_draw();
+      window.addEventListener("resize", function () {
+        xu_resize();
+        xu_seed();
+      });
+    })();
+  </script>
+</body>
+</html>

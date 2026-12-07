@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于与帮助 · 豆瓣读书复刻 | 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./css/xu_about.css">
+</head>
+<body class="xu_site">
+  <header class="xu_site_header">
+    <div class="xu_header_top">
+      <div class="xu_wrap">
+        <ul>
+          <li><a href="./index.html">豆瓣</a></li><li><a href="./index.html">读书</a></li>
+          <li><a href="#">电影</a></li><li><a href="#">音乐</a></li><li><a href="#">播客</a></li>
+          <li><a href="#">同城</a></li><li><a href="#">小组</a></li><li><a href="#">阅读</a></li>
+          <li><a href="#">FM</a></li><li><a href="#">时间</a></li><li><a href="#">豆品</a></li>
+        </ul>
+        <div class="xu_header_user" data-xu-user></div>
+      </div>
+    </div>
+    <div class="xu_header_brand">
+      <div class="xu_wrap">
+        <a class="xu_header_logo" href="./index.html">豆瓣读书</a>
+        <form class="xu_header_search">
+          <input type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书">
+          <button type="submit"><img src="./images/douban/search.png" alt="搜索"></button>
+        </form>
+        <a class="xu_header_annual" href="./xu_ranking.html"><img src="./images/douban/title.png" alt="2025年度读书榜单"></a>
+      </div>
+    </div>
+    <div class="xu_sub_nav">
+      <div class="xu_wrap">
+        <ul>
+          <li><a data-xu-nav href="./index.html">首页</a></li>
+          <li><a data-xu-nav href="./xu_list.html">图书</a></li>
+          <li><a data-xu-nav href="./xu_ranking.html">榜单</a></li>
+          <li><a data-xu-nav href="./xu_news.html">资讯</a></li>
+          <li><a data-xu-nav href="./xu_about.html">关于</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main class="xu_wrap">
+    <div class="xu_crumb">
+      <a href="./index.html">首页</a><span class="xu_crumb_sep">›</span><span>关于与帮助</span>
+    </div>
+
+    <section class="xu_about_hero">
+      <h1>关于本站</h1>
+      <p>「豆瓣读书 · 阅读社区」是一个用原生 Web 技术复刻豆瓣读书 PC 端的课程项目，覆盖首页、图书、详情、搜索、榜单、资讯、登录注册、个人中心与后台管理。</p>
+      <div class="xu_about_hero_meta">
+        <span>高级网页设计课程项目</span>
+        <span>徐昕妤 · 24001010927</span>
+        <span>2026</span>
+      </div>
+    </section>
+
+    <div class="xu_about_grid">
+      <section class="xu_about_card">
+        <h2 class="xu_about_card_title">项目简介</h2>
+        <p class="xu_about_text">项目以豆瓣读书为视觉与结构参考，使用原生 HTML / CSS / JavaScript 手工搭建，数据来自 Supabase 真实数据库，后台与鉴权由 Supabase Auth 与 Edge Function 提供，AI 导读与荐书由大模型接口生成。</p>
+        <ul class="xu_about_facts">
+          <li><span class="xu_about_label">课程</span><span>高级网页设计</span></li>
+          <li><span class="xu_about_label">姓名 / 学号</span><span>徐昕妤 / 24001010927</span></li>
+          <li><span class="xu_about_label">技术栈</span><span>原生 HTML5 / CSS3 / ES6+ · Supabase · ECharts</span></li>
+          <li><span class="xu_about_label">数据来源</span><span>Supabase 数据库，业务表统一 xu_ 前缀，每表不少于 20 条模拟数据</span></li>
+          <li><span class="xu_about_label">大模型</span><span>硅基流动 deepseek-ai/DeepSeek-V4-Flash，经 Supabase Edge Function 调用，密钥不下发前端</span></li>
+          <li><span class="xu_about_label">代码仓库</span><span><a href="https://github.com/xxy27/xxy_Gwdzy" target="_blank" rel="noopener">github.com/xxy27/xxy_Gwdzy</a></span></li>
+        </ul>
+      </section>
+
+      <section class="xu_about_card">
+        <h2 class="xu_about_card_title">页面导航</h2>
+        <ul class="xu_about_nav">
+          <li><a href="./index.html">首页</a><span>新书速递、每月热门榜、图书资讯、电子图书</span></li>
+          <li><a href="./xu_list.html">图书列表</a><span>分类筛选、排序、分页浏览</span></li>
+          <li><a href="./xu_detail.html?id=1">图书详情</a><span>图书信息、AI 导读、书评、相关推荐</span></li>
+          <li><a href="./xu_search.html">搜索结果</a><span>关键词检索、搜索历史、AI 荐书</span></li>
+          <li><a href="./xu_ranking.html">排行榜</a><span>新书榜、畅销榜、好评榜</span></li>
+          <li><a href="./xu_news.html">图书资讯</a><span>出版动态、文化活动、书评观察</span></li>
+          <li><a href="./xu_login.html">登录</a><span>邮箱密码、Canvas 验证码</span></li>
+          <li><a href="./xu_register.html">注册</a><span>昵称、邮箱、密码强度校验</span></li>
+          <li><a href="./xu_profile.html">个人中心</a><span>资料编辑、我的收藏、我的书评</span></li>
+          <li><a href="./admin/index.html">后台管理</a><span>仪表盘、图书 / 分类 / 书评 / 用户管理</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="xu_about_card xu_about_faq">
+      <h2 class="xu_about_card_title">常见问题</h2>
+      <div class="xu_faq_list" id="xuFaqList">
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">这个站点是豆瓣官网吗？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">不是。本站是高级网页设计课程的三级项目，仅以豆瓣读书的版式与交互作为复刻参考，所有内容用于课程学习与答辩演示，不提供真实购书、支付或商业服务。</div>
+          </div>
+        </div>
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">数据是从哪里来的？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">全部业务数据存放在 Supabase 数据库中，共包含分类、图书、用户、书评、收藏、资讯等数据表，表名与字段统一使用 xu_ 前缀，每张表不少于 20 条模拟数据，通过 Edge Function 暴露统一接口。</div>
+          </div>
+        </div>
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">AI 导读与荐书是如何实现的？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">页面通过 Supabase Edge Function 调用硅基流动的 deepseek-ai/DeepSeek-V4-Flash 大模型，密钥只保存在服务端。若接口失败，页面会降级显示本地示例文案，不影响正常浏览。</div>
+          </div>
+        </div>
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">为什么登录需要图形验证码？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">登录页使用 Canvas 在浏览器端生成 4 位图形验证码，包含干扰线与噪点，字母数字排除了容易混淆的 0、O、1、l、I，用于课程中的表单校验与防机器人演示。</div>
+          </div>
+        </div>
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">收藏和书评需要登录吗？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">需要。收藏、写书评、编辑资料等操作都会校验登录态；未登录时访问个人中心会自动跳转到登录页，并在登录成功后回到原页面。</div>
+          </div>
+        </div>
+        <div class="xu_faq_item">
+          <button class="xu_faq_q" type="button" aria-expanded="false">如何查看完整的页面与接口清单？</button>
+          <div class="xu_faq_a">
+            <div class="xu_faq_a_inner">可以前往「项目页面」导航页查看全部前台与后台入口；接口统一返回 { code, message, data } 结构，所有请求与错误信息都会输出到浏览器控制台，便于调试与验收。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="xu_about_card xu_about_dev">
+      <h2 class="xu_about_card_title">开发者信息</h2>
+      <div class="xu_about_dev_body">
+        <img class="xu_about_dev_avatar" src="./images/xu_avatar_default.svg" alt="开发者头像">
+        <div class="xu_about_dev_text">
+          <p class="xu_about_dev_name">徐昕妤 · 24001010927</p>
+          <p>高级网页设计课程项目 · 2026</p>
+          <p>GitHub：<a href="https://github.com/xxy27/xxy_Gwdzy" target="_blank" rel="noopener">https://github.com/xxy27/xxy_Gwdzy</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="xu_footer">
+    <div class="xu_wrap">
+      <div class="xu_footer_links">
+        <a href="./xu_pages.html">项目页面</a><a href="./xu_list.html">全部图书</a>
+        <a href="./xu_ranking.html">排行榜</a><a href="./xu_news.html">图书资讯</a>
+        <a href="./xu_about.html">关于本站</a>
+      </div>
+      <p>徐昕妤 · 24001010927 · 高级网页设计课程项目</p>
+      <p class="xu_footer_meta">技术栈：原生 HTML / CSS / JavaScript · Supabase · ECharts · DeepSeek ｜ © 2026 豆瓣读书复刻站，仅用于课程学习</p>
+    </div>
+  </footer>
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script>
+    /* FAQ 手风琴：同一时间只展开一项，max-height + transition 过渡 */
+    (function () {
+      "use strict";
+      var xu_items = document.querySelectorAll(".xu_faq_item");
+
+      function xu_close_item(xu_item) {
+        var xu_btn = xu_item.querySelector(".xu_faq_q");
+        var xu_panel = xu_item.querySelector(".xu_faq_a");
+        xu_item.classList.remove("is_open");
+        if (xu_btn) {
+          xu_btn.setAttribute("aria-expanded", "false");
+        }
+        if (xu_panel) {
+          xu_panel.style.maxHeight = "0px";
+        }
+      }
+
+      xu_items.forEach(function (xu_item) {
+        var xu_btn = xu_item.querySelector(".xu_faq_q");
+        var xu_panel = xu_item.querySelector(".xu_faq_a");
+        if (!xu_btn || !xu_panel) {
+          return;
+        }
+        xu_btn.addEventListener("click", function () {
+          var xu_is_open = xu_item.classList.contains("is_open");
+          xu_items.forEach(xu_close_item);
+          if (!xu_is_open) {
+            xu_item.classList.add("is_open");
+            xu_btn.setAttribute("aria-expanded", "true");
+            xu_panel.style.maxHeight = xu_panel.scrollHeight + "px";
+          }
+        });
+      });
+
+      window.addEventListener("resize", function () {
+        xu_items.forEach(function (xu_item) {
+          if (!xu_item.classList.contains("is_open")) {
+            return;
+          }
+          var xu_panel = xu_item.querySelector(".xu_faq_a");
+          if (xu_panel) {
+            xu_panel.style.maxHeight = xu_panel.scrollHeight + "px";
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

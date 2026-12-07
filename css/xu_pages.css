@@ -1,0 +1,364 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+:root {
+  --xu_bg: #f8f6ff;
+  --xu_white: #ffffff;
+  --xu_ink: #2c2547;
+  --xu_ink_soft: #5d557a;
+  --xu_muted: #8b84a3;
+  --xu_purple: #7c5cff;
+  --xu_purple_dark: #5f3fe0;
+  --xu_lavender: #f1ebff;
+  --xu_lavender_deep: #e5dcff;
+  --xu_line: #ece6fb;
+  --xu_radius: 20px;
+  --xu_shadow: 0 18px 40px rgba(94, 72, 175, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--xu_ink);
+  background:
+    radial-gradient(circle at 12% 8%, #eee7ff 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, #f6efff 0%, transparent 40%),
+    radial-gradient(circle at 50% 100%, #f3edff 0%, transparent 46%),
+    var(--xu_white);
+  font-family: "Microsoft YaHei", "PingFang SC", -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+
+.xu_canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.xu_shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+}
+
+/* 顶部信息 */
+.xu_hero {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 30px 32px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--xu_line);
+  border-radius: var(--xu_radius);
+  box-shadow: var(--xu_shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.xu_avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 24px;
+  background: linear-gradient(140deg, #8f74ff, #c3b2ff);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 0 12px 26px rgba(124, 92, 255, 0.28);
+}
+
+.xu_hero_main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.xu_eyebrow {
+  margin: 0 0 4px;
+  color: var(--xu_purple);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.xu_name {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: 3px;
+}
+
+.xu_student {
+  margin: 6px 0 0;
+  color: var(--xu_muted);
+  font-size: 13px;
+}
+
+.xu_student strong {
+  color: var(--xu_ink_soft);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.xu_hero_info {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  min-width: 280px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #faf7ff, #f3edff);
+  border: 1px solid var(--xu_lavender_deep);
+}
+
+.xu_info_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.xu_info_label {
+  color: var(--xu_muted);
+}
+
+.xu_info_value {
+  color: var(--xu_ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.xu_badge {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--xu_purple);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* 导航区 */
+.xu_nav_section {
+  margin-top: 42px;
+}
+
+.xu_section_head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-left: 6px;
+}
+
+.xu_section_title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.xu_section_title::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 18px;
+  margin-right: 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #9d85ff, #6f4dff);
+  vertical-align: -2px;
+}
+
+.xu_section_desc {
+  margin: 0;
+  color: var(--xu_muted);
+  font-size: 12.5px;
+}
+
+.xu_nav_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.xu_nav_card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 20px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--xu_line);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(94, 72, 175, 0.07);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.xu_nav_card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(140deg, rgba(124, 92, 255, 0.08), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.xu_nav_card:hover {
+  transform: translateY(-5px);
+  border-color: #d6c8ff;
+  box-shadow: 0 18px 38px rgba(94, 72, 175, 0.16);
+}
+
+.xu_nav_card:hover::after {
+  opacity: 1;
+}
+
+.xu_card_icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--xu_lavender);
+  color: var(--xu_purple_dark);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.xu_card_body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.xu_card_name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.xu_card_desc {
+  color: var(--xu_muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.xu_card_arrow {
+  flex: none;
+  margin-left: auto;
+  color: #b6a8e6;
+  font-size: 18px;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.xu_nav_card:hover .xu_card_arrow {
+  transform: translateX(4px);
+  color: var(--xu_purple);
+}
+
+.xu_nav_tip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #f1ebff;
+  color: var(--xu_purple_dark);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+/* 页脚 */
+.xu_footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 54px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--xu_lavender_deep);
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_footer a {
+  color: var(--xu_purple_dark);
+  text-decoration: none;
+}
+
+.xu_footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .xu_hero {
+    flex-wrap: wrap;
+  }
+
+  .xu_hero_info {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .xu_nav_grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .xu_shell {
+    padding: 32px 16px 28px;
+  }
+
+  .xu_hero {
+    padding: 22px;
+    gap: 16px;
+  }
+
+  .xu_avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    font-size: 26px;
+  }
+
+  .xu_name {
+    font-size: 28px;
+  }
+
+  .xu_footer {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

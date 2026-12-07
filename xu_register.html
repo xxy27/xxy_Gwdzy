@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 · 豆瓣读书复刻 | 徐昕妤</title>
+  <link rel="icon" href="./images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./css/xu_auth.css">
+</head>
+<body class="xu_site">
+  <header class="xu_site_header">
+    <div class="xu_header_top">
+      <div class="xu_wrap">
+        <ul>
+          <li><a href="./index.html">豆瓣</a></li><li><a href="./index.html">读书</a></li>
+          <li><a href="#">电影</a></li><li><a href="#">音乐</a></li><li><a href="#">播客</a></li>
+          <li><a href="#">同城</a></li><li><a href="#">小组</a></li><li><a href="#">阅读</a></li>
+          <li><a href="#">FM</a></li><li><a href="#">时间</a></li><li><a href="#">豆品</a></li>
+        </ul>
+        <div class="xu_header_user" data-xu-user></div>
+      </div>
+    </div>
+    <div class="xu_header_brand">
+      <div class="xu_wrap">
+        <a class="xu_header_logo" href="./index.html">豆瓣读书</a>
+        <form class="xu_header_search">
+          <input type="text" placeholder="书名、作者、ISBN" aria-label="搜索图书">
+          <button type="submit"><img src="./images/douban/search.png" alt="搜索"></button>
+        </form>
+        <a class="xu_header_annual" href="./xu_ranking.html"><img src="./images/douban/title.png" alt="2025年度读书榜单"></a>
+      </div>
+    </div>
+    <div class="xu_sub_nav">
+      <div class="xu_wrap">
+        <ul>
+          <li><a data-xu-nav href="./index.html">首页</a></li>
+          <li><a data-xu-nav href="./xu_list.html">图书</a></li>
+          <li><a data-xu-nav href="./xu_ranking.html">榜单</a></li>
+          <li><a data-xu-nav href="./xu_news.html">资讯</a></li>
+          <li><a data-xu-nav href="./xu_about.html">关于</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main class="xu_wrap">
+    <div class="xu_auth_page">
+      <div class="xu_auth_card is_register">
+        <div class="xu_auth_brand">
+          <canvas class="xu_auth_canvas" id="xuBrandCanvas" width="342" height="588" aria-hidden="true"></canvas>
+          <div class="xu_auth_brand_inner">
+            <a class="xu_auth_logo" href="./index.html">豆瓣读书</a>
+            <p class="xu_auth_slogan">在书页之间遇见世界</p>
+            <div class="xu_auth_illustration">
+              <span class="xu_auth_illo_title">豆瓣读书 · 阅读社区</span>
+              <span class="xu_auth_illo_sub">从今天开始，记录你的阅读</span>
+            </div>
+            <ul class="xu_auth_points">
+              <li>创建个人主页，展示阅读品味</li>
+              <li>收藏喜欢的书，写下真实书评</li>
+              <li>AI 导读与荐书，发现下一本好书</li>
+            </ul>
+          </div>
+        </div>
+        <div class="xu_auth_form_col">
+          <div class="xu_auth_form_head">
+            <h1>注册</h1>
+            <p>加入豆瓣读书，开启你的阅读社区</p>
+          </div>
+          <form class="xu_auth_form" id="xuRegisterForm" novalidate>
+            <div class="xu_auth_form_error" id="xuRegisterFormError" role="alert" hidden></div>
+            <div class="xu_field">
+              <label class="xu_field_label" for="xuRegisterNickname">昵称</label>
+              <input class="xu_input xu_auth_input" id="xuRegisterNickname" name="xu_nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="2-20 个字符">
+              <p class="xu_field_error" id="xuRegisterNicknameError"></p>
+            </div>
+            <div class="xu_field">
+              <label class="xu_field_label" for="xuRegisterEmail">邮箱</label>
+              <input class="xu_input xu_auth_input" id="xuRegisterEmail" name="xu_email" type="email" autocomplete="email" placeholder="请输入常用邮箱">
+              <p class="xu_field_error" id="xuRegisterEmailError"></p>
+            </div>
+            <div class="xu_field">
+              <label class="xu_field_label" for="xuRegisterPassword">密码</label>
+              <input class="xu_input xu_auth_input" id="xuRegisterPassword" name="xu_password" type="password" autocomplete="new-password" placeholder="8-20 位，含字母和数字">
+              <div class="xu_auth_strength is_empty" id="xuRegisterStrength">
+                <div class="xu_auth_strength_bars">
+                  <span class="xu_auth_strength_bar"></span>
+                  <span class="xu_auth_strength_bar"></span>
+                  <span class="xu_auth_strength_bar"></span>
+                </div>
+                <span class="xu_auth_strength_text" id="xuRegisterStrengthText"></span>
+              </div>
+              <p class="xu_field_error" id="xuRegisterPasswordError"></p>
+            </div>
+            <div class="xu_field">
+              <label class="xu_field_label" for="xuRegisterConfirm">确认密码</label>
+              <input class="xu_input xu_auth_input" id="xuRegisterConfirm" name="xu_confirm" type="password" autocomplete="new-password" placeholder="请再次输入密码">
+              <p class="xu_field_error" id="xuRegisterConfirmError"></p>
+            </div>
+            <label class="xu_auth_check xu_auth_terms">
+              <input id="xuRegisterTerms" type="checkbox"> 我已阅读并同意 <a href="./xu_about.html">《用户条款》</a>
+            </label>
+            <p class="xu_auth_terms_hint" id="xuRegisterTermsHint">勾选同意条款后即可注册</p>
+            <button class="xu_btn xu_btn_primary xu_auth_submit" id="xuRegisterSubmit" type="submit" disabled>注册</button>
+            <p class="xu_auth_extra">已有账号？<a href="./xu_login.html">返回登录</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="xu_footer">
+    <div class="xu_wrap">
+      <div class="xu_footer_links">
+        <a href="./xu_pages.html">项目页面</a><a href="./xu_list.html">全部图书</a>
+        <a href="./xu_ranking.html">排行榜</a><a href="./xu_news.html">图书资讯</a>
+        <a href="./xu_about.html">关于本站</a>
+      </div>
+      <p>徐昕妤 · 24001010927 · 高级网页设计课程项目</p>
+      <p class="xu_footer_meta">技术栈：原生 HTML / CSS / JavaScript · Supabase · ECharts · DeepSeek ｜ © 2026 豆瓣读书复刻站，仅用于课程学习</p>
+    </div>
+  </footer>
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script src="./js/xu_auth.js"></script>
+</body>
+</html>

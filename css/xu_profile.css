@@ -1,0 +1,432 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ========== 整体布局 ========== */
+.xu_profile_layout {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  padding-bottom: 44px;
+}
+
+/* ========== 左侧用户卡片 ========== */
+.xu_profile_side {
+  flex: none;
+  width: 260px;
+  padding: 24px 20px 20px;
+  border: 1px solid var(--xu_card_line);
+  background: #ffffff;
+  text-align: center;
+}
+
+.xu_profile_avatar_wrap {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--xu_card_line);
+  background: #f5f7f5;
+}
+
+.xu_profile_avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xu_profile_nick {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--xu_text);
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.xu_profile_email {
+  margin-top: 2px;
+  color: var(--xu_muted);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.xu_profile_role {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 1px 10px;
+  border: 1px solid var(--xu_green_border);
+  border-radius: 2px;
+  background: var(--xu_green_bg);
+  color: var(--xu_green);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.xu_profile_role.is_admin {
+  border-color: #f0c36d;
+  background: #fff7e0;
+  color: #b9770e;
+}
+
+.xu_profile_joined {
+  margin-top: 8px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_profile_bio {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #eeeeee;
+  color: var(--xu_text_soft);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: left;
+  word-break: break-word;
+}
+
+.xu_profile_stats {
+  display: flex;
+  margin: 14px 0 16px;
+  border-top: 1px solid var(--xu_line);
+  border-bottom: 1px solid var(--xu_line);
+}
+
+.xu_profile_stats a {
+  flex: 1;
+  padding: 10px 0;
+  color: var(--xu_text);
+  text-align: center;
+}
+
+.xu_profile_stats a:first-child {
+  border-right: 1px solid var(--xu_line);
+}
+
+.xu_profile_stats a:hover {
+  background: #fafafa;
+  text-decoration: none;
+}
+
+.xu_profile_stats strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--xu_green);
+}
+
+.xu_profile_stats span {
+  color: var(--xu_text_soft);
+  font-size: 12px;
+}
+
+.xu_profile_logout {
+  width: 100%;
+  color: var(--xu_error);
+  border-color: #e6c9c4;
+}
+
+.xu_profile_logout:hover {
+  border-color: var(--xu_error);
+  color: var(--xu_error);
+}
+
+/* ========== 右侧内容区 ========== */
+.xu_profile_main {
+  flex: none;
+  width: 740px;
+  min-width: 0;
+}
+
+.xu_profile_tabs {
+  display: flex;
+  border-bottom: 1px solid var(--xu_card_line);
+  background: #ffffff;
+}
+
+.xu_profile_tab {
+  position: relative;
+  padding: 12px 22px;
+  border: 0;
+  background: transparent;
+  color: var(--xu_text_soft);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.xu_profile_tab::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--xu_green);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .25s ease;
+}
+
+.xu_profile_tab:hover {
+  color: var(--xu_green);
+}
+
+.xu_profile_tab.is_active {
+  color: var(--xu_green);
+  font-weight: 600;
+}
+
+.xu_profile_tab.is_active::after {
+  transform: scaleX(1);
+}
+
+.xu_profile_panels {
+  padding: 22px 24px 26px;
+  border: 1px solid var(--xu_card_line);
+  border-top: 0;
+  background: #ffffff;
+}
+
+.xu_profile_panel {
+  display: none;
+}
+
+.xu_profile_panel.is_active {
+  display: block;
+  animation: xu_profile_fade_in .28s ease;
+}
+
+@keyframes xu_profile_fade_in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.xu_profile_form {
+  padding-top: 2px;
+}
+
+.xu_profile_input {
+  width: 100%;
+  height: 36px;
+}
+
+.xu_profile_input.is_error {
+  border-color: var(--xu_error);
+}
+
+.xu_profile_textarea {
+  width: 100%;
+  min-height: 104px;
+}
+
+.xu_profile_count {
+  margin-top: 4px;
+  color: var(--xu_muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.xu_profile_form .xu_field_error:empty {
+  display: none;
+}
+
+.xu_profile_avatar_row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.xu_profile_avatar_preview {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--xu_card_line);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f5f7f5;
+}
+
+.xu_profile_avatar_field {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_profile_hint {
+  margin-top: 4px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_profile_save {
+  min-width: 120px;
+}
+
+/* ========== 收藏列表 ========== */
+.xu_profile_fav_list {
+  min-height: 120px;
+}
+
+.xu_fav_item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--xu_line);
+}
+
+.xu_fav_item:first-child {
+  padding-top: 2px;
+}
+
+.xu_fav_item:last-child {
+  border-bottom: 0;
+}
+
+.xu_fav_cover {
+  flex: none;
+  width: 86px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid var(--xu_line);
+  background: #fafafa;
+}
+
+.xu_fav_body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.xu_fav_title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.xu_fav_title a {
+  color: var(--xu_link);
+}
+
+.xu_fav_author {
+  margin-top: 4px;
+  color: var(--xu_text_soft);
+  font-size: 12px;
+}
+
+.xu_fav_meta {
+  margin-top: 6px;
+  color: var(--xu_text_soft);
+  font-size: 12px;
+}
+
+.xu_fav_time {
+  margin-top: 4px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_fav_body .xu_btn {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+/* ========== 书评列表 ========== */
+.xu_profile_review_list {
+  min-height: 120px;
+}
+
+.xu_review_item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--xu_line);
+}
+
+.xu_review_item:first-child {
+  padding-top: 2px;
+}
+
+.xu_review_item:last-child {
+  border-bottom: 0;
+}
+
+.xu_review_cover {
+  flex: none;
+  width: 62px;
+  height: 88px;
+  object-fit: cover;
+  border: 1px solid var(--xu_line);
+  background: #fafafa;
+}
+
+.xu_review_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.xu_review_title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.xu_review_title a {
+  color: var(--xu_link);
+}
+
+.xu_review_meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 4px;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+
+.xu_review_content {
+  margin-top: 8px;
+  color: var(--xu_text);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.xu_review_body .xu_btn {
+  margin-top: 8px;
+  color: var(--xu_error);
+  border-color: #e6c9c4;
+}
+
+.xu_review_body .xu_btn:hover {
+  border-color: var(--xu_error);
+  color: var(--xu_error);
+}
+
+/* ========== 状态提示 ========== */
+.xu_profile_loading {
+  padding: 40px 0;
+  color: var(--xu_muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.xu_profile_panels .xu_state {
+  padding: 46px 20px;
+}
+
+.xu_profile_panels .xu_state img {
+  width: 110px;
+}
