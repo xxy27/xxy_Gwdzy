@@ -2,1493 +2,1554 @@
   姓名：【徐昕妤】 | 学号：【24001010927】 |
   时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
 */
-(function () {
+
+/**
+ * 后台公共脚本：登录守卫、侧栏高亮、顶栏信息、分页、搜索防抖、弹窗、
+ * 表单校验、toast 与四个实体的增删改查、仪表盘 ECharts 图表。
+ */
+(function (window, document) {
   "use strict";
 
-  window.XU = window.XU || {};
+  var xu_admin_page_name = window.location.pathname.split("/").pop() || "index.html";
 
-  var xu_pageKey = document.body.getAttribute("data-xu-admin") || "dashboard";
-  var xu_root = XU.root || "./";
-
-  var XU_MENU = [
-    { key: "dashboard", label: "仪表盘", icon: "chart", href: "index.html" },
-    { key: "books", label: "图书管理", icon: "book", href: "books.html" },
-    { key: "categories", label: "分类管理", icon: "category", href: "categories.html" },
-    { key: "reviews", label: "书评管理", icon: "comment", href: "reviews.html" },
-    { key: "users", label: "用户管理", icon: "user", href: "users.html" }
-  ];
-  var XU_TITLES = {
-    dashboard: "仪表盘",
-    books: "图书管理",
-    categories: "分类管理",
-    reviews: "书评管理",
-    users: "用户管理"
-  };
-
-  XU.admin = { _refresh: null };
-
-  /* ==================== 通用工具 ==================== */
-
-  function xuEsc(value) {
-    return XU.escape(value);
-  }
-
-  function xuNum(value, fallback) {
-    var number = Number(value);
-    return isNaN(number) ? (fallback || 0) : number;
-  }
-
-  function xuDateTime(value) {
-    if (!value) {
+  /* ==================== 基础工具 ==================== */
+  function xu_esc(value) {
+    if (window.xu_escape_html) {
+      return window.xu_escape_html(value);
+    }
+    if (value === undefined || value === null) {
       return "";
     }
-    return String(value).slice(0, 16).replace("T", " ");
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function xuRenderIconSlots() {
-    document.querySelectorAll("[data-xu-icon]").forEach(function (el) {
-      el.innerHTML = XU.icon(el.getAttribute("data-xu-icon"));
-    });
+  function xu_to_number(value, fallback) {
+    var xu_num = Number(value);
+    return isNaN(xu_num) ? (fallback || 0) : xu_num;
   }
 
-  function xuLoadingRow(cols, text) {
-    return '<tr><td class="xu_admin-table__empty" colspan="' + cols + '">' +
-      '<div class="xu_loading"><span class="xu_spinner"></span>' + (text || "加载中…") + '</div></td></tr>';
-  }
-
-  function xuEmptyRow(cols, text) {
-    return '<tr><td class="xu_admin-table__empty" colspan="' + cols + '">' +
-      '<div class="xu_empty"><img src="' + xu_root + 'images/xu_empty.svg" alt="暂无数据">' +
-      '<p>' + xuEsc(text || "暂无数据") + '</p></div></td></tr>';
-  }
-
-  function xuHandleError(xu_err) {
-    console.error("[admin] " + xu_pageKey + " 操作失败：", xu_err);
-    XU.toast((xu_err && xu_err.message) || "操作失败，请稍后重试", "error");
-  }
-
-  function xuSetCount(el, text) {
-    if (el) {
-      el.textContent = text;
+  function xu_fmt_time(value) {
+    if (window.xu_format_date) {
+      return window.xu_format_date(value, true);
     }
+    return value ? String(value).slice(0, 16).replace("T", " ") : "-";
   }
 
-  /* ==================== 状态徽章 ==================== */
-
-  function xuBookStatusBadge(status) {
-    return status === "on"
-      ? '<span class="xu_admin-badge xu_admin-badge--green">上架</span>'
-      : '<span class="xu_admin-badge xu_admin-badge--gray">下架</span>';
+  function xu_fmt_day(value) {
+    var xu_text = String(value || "").trim();
+    if (!xu_text) {
+      return "";
+    }
+    return /^\d{4}-\d{2}-\d{2}/.test(xu_text) ? xu_text.slice(0, 10) : xu_text;
   }
 
-  function xuReviewStatusBadge(status) {
-    var map = {
-      published: ["已发布", "green"],
-      pending: ["待审核", "orange"],
-      hidden: ["已隐藏", "red"]
+  function xu_price_text(value) {
+    if (value === null || value === undefined || value === "") {
+      return "-";
+    }
+    var xu_num = Number(value);
+    return isNaN(xu_num) ? "-" : xu_num.toFixed(2);
+  }
+
+  function xu_img_src(value, fallback) {
+    var xu_src = String(value || "").trim();
+    if (!xu_src) {
+      return fallback || "../images/books/xu_book_01.svg";
+    }
+    if (/^(https?:)?\/\//i.test(xu_src) || /^data:/i.test(xu_src)) {
+      return xu_src;
+    }
+    if (xu_src.indexOf("../") === 0) {
+      return xu_src;
+    }
+    if (xu_src.charAt(0) === "/") {
+      return ".." + xu_src;
+    }
+    return "../" + xu_src.replace(/^\.\//, "");
+  }
+
+  function xu_excerpt(text, max) {
+    var xu_text = String(text || "").replace(/\s+/g, " ").trim();
+    if (!xu_text) {
+      return "";
+    }
+    return xu_text.length > max ? xu_text.slice(0, max) + "…" : xu_text;
+  }
+
+  function xu_debounce(fn, wait) {
+    var xu_timer = null;
+    return function () {
+      var xu_args = arguments;
+      var xu_context = this;
+      window.clearTimeout(xu_timer);
+      xu_timer = window.setTimeout(function () {
+        fn.apply(xu_context, xu_args);
+      }, wait || 300);
     };
-    var item = map[status] || ["未知", "gray"];
-    return '<span class="xu_admin-badge xu_admin-badge--' + item[1] + '">' + item[0] + '</span>';
   }
 
-  function xuRoleBadge(role) {
-    return role === "admin"
-      ? '<span class="xu_admin-badge xu_admin-badge--blue">管理员</span>'
-      : '<span class="xu_admin-badge xu_admin-badge--gray">普通用户</span>';
-  }
-
-  function xuUserStatusBadge(status) {
-    return status === "disabled"
-      ? '<span class="xu_admin-badge xu_admin-badge--red">已禁用</span>'
-      : '<span class="xu_admin-badge xu_admin-badge--green">正常</span>';
-  }
-
-  /* ==================== 侧栏 / 顶部栏 ==================== */
-
-  function xuMountSidebar() {
-    var side = document.getElementById("xuAdminSide");
-    if (!side) {
-      return;
-    }
-    var links = XU_MENU.map(function (item) {
-      return '<a href="' + item.href + '"' + (item.key === xu_pageKey ? ' class="xu_is-active"' : "") + '>' +
-        XU.icon(item.icon) + '<span>' + item.label + '</span></a>';
-    }).join("");
-    side.innerHTML =
-      '<a class="xu_admin__brand" href="index.html">' +
-      '<img src="' + xu_root + 'images/xu_logo.svg" alt="豆瓣读书">' +
-      '<span>豆瓣读书</span>' +
-      '</a>' +
-      '<div class="xu_admin__side-label">后台管理</div>' +
-      '<nav class="xu_admin__nav">' + links + '</nav>' +
-      '<div class="xu_admin__side-foot">' +
-      '<a href="' + xu_root + 'index.html">' + XU.icon("arrow-left") + '<span>返回前台</span></a>' +
-      '<button type="button" id="xuAdminLogout">' + XU.icon("logout") + '<span>退出登录</span></button>' +
-      '</div>';
-    var logout = document.getElementById("xuAdminLogout");
-    if (logout) {
-      logout.addEventListener("click", function () {
-        XU.auth.logout();
-      });
+  function xu_notify_ok(xu_message) {
+    console.log("[xu_admin] " + xu_message);
+    if (window.xu_toast) {
+      window.xu_toast(xu_message, "success");
     }
   }
 
-  function xuMountTopbar() {
-    var crumb = document.getElementById("xuAdminCrumb");
-    if (crumb) {
-      crumb.innerHTML = '<a href="index.html">后台管理</a><span>/</span><strong>' +
-        xuEsc(XU_TITLES[xu_pageKey] || "后台") + '</strong>';
-    }
-    var user = XU.auth.user();
-    var name = document.getElementById("xuAdminName");
-    var avatar = document.getElementById("xuAdminAvatar");
-    if (name) {
-      name.textContent = user && user.xu_nickname ? user.xu_nickname : "管理员";
-    }
-    if (avatar && user && user.xu_avatar) {
-      avatar.src = XU.cover(user.xu_avatar);
-    }
-    var refresh = document.getElementById("xuAdminRefresh");
-    if (refresh) {
-      refresh.addEventListener("click", xuRefresh);
+  function xu_notify_error(xu_message) {
+    console.error("[xu_admin] " + xu_message);
+    if (window.xu_toast) {
+      window.xu_toast(xu_message, "error");
     }
   }
 
-  function xuRefresh() {
-    var fn = XU.admin._refresh;
-    if (typeof fn !== "function") {
-      return;
-    }
-    var btn = document.getElementById("xuAdminRefresh");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "刷新中…";
-    }
-    Promise.resolve(fn()).catch(function () { }).then(function () {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "刷新";
-      }
-    });
-  }
-
-  /* ==================== 弹窗与表单 ==================== */
-
-  function xuBindModalClose(mask) {
-    if (!mask) {
-      return;
-    }
-    mask.addEventListener("click", function (event) {
-      if (event.target === mask || event.target.closest("[data-xu-close]")) {
-        mask.classList.remove("xu_is-open");
-      }
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
-        mask.classList.remove("xu_is-open");
-      }
-    });
-  }
-
-  function xuOpenModal(id) {
-    var mask = document.getElementById(id);
-    if (mask) {
-      mask.classList.add("xu_is-open");
-    }
-  }
-
-  function xuCloseModal(id) {
-    var mask = document.getElementById(id);
-    if (mask) {
-      mask.classList.remove("xu_is-open");
-    }
-  }
-
-  function xuClearErrors(form) {
-    form.querySelectorAll(".xu_field__error").forEach(function (el) {
-      el.textContent = "";
-    });
-    form.querySelectorAll(".xu_is-error").forEach(function (el) {
-      el.classList.remove("xu_is-error");
-    });
-  }
-
-  function xuSetFieldError(form, field, message) {
-    var name = field.getAttribute("name");
-    var box = name ? form.querySelector('[data-error="' + name + '"]') : null;
-    if (box) {
-      box.textContent = message || "";
-    }
-    if (message) {
-      field.classList.add("xu_is-error");
+  /* ==================== 请求封装 ==================== */
+  function xu_call(xu_method, xu_path, xu_payload) {
+    var xu_promise;
+    if (xu_method === "POST") {
+      xu_promise = window.xu_post(xu_path, xu_payload || {});
+    } else if (xu_method === "PUT") {
+      xu_promise = window.xu_put(xu_path, xu_payload || {});
+    } else if (xu_method === "DELETE") {
+      xu_promise = window.xu_del(xu_path);
     } else {
-      field.classList.remove("xu_is-error");
+      xu_promise = window.xu_get(xu_path, xu_payload || {});
     }
-  }
 
-  function xuValidate(form) {
-    var valid = true;
-    form.querySelectorAll("input,select,textarea").forEach(function (field) {
-      if (!field.getAttribute("name")) {
-        return;
-      }
-      var value = (field.value || "").trim();
-      var message = "";
-      if (field.hasAttribute("data-required") && !value) {
-        message = "请填写" + (field.getAttribute("data-label") || "该项");
-      } else if (value && field.type === "number") {
-        var number = Number(value);
-        var min = field.getAttribute("data-min");
-        var max = field.getAttribute("data-max");
-        if (isNaN(number)) {
-          message = "请输入有效数字";
-        } else if (min !== null && number < Number(min)) {
-          message = "不能小于 " + min;
-        } else if (max !== null && number > Number(max)) {
-          message = "不能大于 " + max;
-        }
-      }
-      xuSetFieldError(form, field, message);
-      if (message) {
-        valid = false;
-      }
-    });
-    if (!valid) {
-      var first = form.querySelector(".xu_is-error");
-      if (first) {
-        first.focus();
-      }
-    }
-    return valid;
-  }
-
-  function xuFormPayload(form) {
-    var data = {};
-    form.querySelectorAll("[name]").forEach(function (field) {
-      if (field.disabled) {
-        return;
-      }
-      var name = field.getAttribute("name");
-      var raw = (field.value || "").trim();
-      if (field.getAttribute("data-tags") === "true") {
-        data[name] = raw ? raw.split(/[,，\s]+/).filter(Boolean) : [];
-        return;
-      }
-      if (field.getAttribute("data-number") === "true") {
-        data[name] = raw === "" ? null : Number(raw);
-        return;
-      }
-      if (field.type === "number") {
-        if (raw !== "") {
-          data[name] = Number(raw);
-        }
-        return;
-      }
-      if (raw === "" && (field.type === "date" || field.getAttribute("data-null") === "true")) {
-        data[name] = null;
-        return;
-      }
-      data[name] = raw;
-    });
-    return data;
-  }
-
-  function xuFillForm(form, data) {
-    form.querySelectorAll("[name]").forEach(function (field) {
-      var name = field.getAttribute("name");
-      var value = data ? data[name] : "";
-      if (field.getAttribute("data-tags") === "true") {
-        value = Array.isArray(value) ? value.join(", ") : (value || "");
-      } else if (field.type === "date") {
-        value = value ? String(value).slice(0, 10) : "";
-      } else if (value === undefined || value === null) {
-        value = "";
-      }
-      field.value = value;
-    });
-  }
-
-  function xuConfirm(title, message, okText) {
-    return new Promise(function (resolve) {
-      var mask = document.createElement("div");
-      mask.className = "xu_modal-mask xu_is-open";
-      mask.innerHTML =
-        '<div class="xu_modal" style="width:420px">' +
-        '<div class="xu_modal__head">' +
-        '<div class="xu_modal__title">' + xuEsc(title) + '</div>' +
-        '<button type="button" class="xu_modal__close" data-act="cancel" aria-label="关闭">×</button>' +
-        '</div>' +
-        '<div class="xu_modal__body"><p class="xu_admin-confirm__text">' + xuEsc(message) + '</p></div>' +
-        '<div class="xu_modal__foot">' +
-        '<button type="button" class="xu_btn xu_btn--ghost" data-act="cancel">取消</button>' +
-        '<button type="button" class="xu_btn xu_btn--danger" data-act="ok">' + xuEsc(okText || "确认删除") + '</button>' +
-        '</div>' +
-        '</div>';
-      document.body.appendChild(mask);
-      function done(result) {
-        mask.remove();
-        resolve(result);
-      }
-      mask.addEventListener("click", function (event) {
-        var act = event.target.getAttribute("data-act");
-        if (act === "ok") {
-          done(true);
-        } else if (act === "cancel" || event.target === mask) {
-          done(false);
-        }
-      });
-    });
-  }
-
-  /* ==================== 仪表盘 ==================== */
-
-  var xu_charts = {};
-
-  function xuChartEmpty(id, text) {
-    var dom = document.getElementById(id);
-    if (!dom) {
-      return;
-    }
-    var instance = window.echarts ? window.echarts.getInstanceByDom(dom) : null;
-    if (instance) {
-      instance.dispose();
-    }
-    delete xu_charts[id];
-    dom.classList.add("xu_chart--empty");
-    dom.innerHTML = '<div class="xu_chart-empty"><img src="' + xu_root + 'images/xu_empty.svg" alt="暂无数据">' +
-      '<div>' + xuEsc(text || "暂无数据") + '</div></div>';
-  }
-
-  function xuChartPrepare(id) {
-    var dom = document.getElementById(id);
-    if (!dom) {
-      return null;
-    }
-    dom.classList.remove("xu_chart--empty");
-    dom.innerHTML = "";
-    if (!window.echarts) {
-      dom.innerHTML = '<div class="xu_chart-empty">图表组件加载失败</div>';
-      return null;
-    }
-    var instance = window.echarts.getInstanceByDom(dom);
-    if (!instance) {
-      instance = window.echarts.init(dom);
-    }
-    xu_charts[id] = instance;
-    return instance;
-  }
-
-  function xuRenderRecentChart(rows) {
-    if (!rows || !rows.length) {
-      xuChartEmpty("xuChartRecent", "近 7 天暂无新增数据");
-      return;
-    }
-    var hasData = rows.some(function (row) {
-      return Number(row.reviews) > 0 || Number(row.users) > 0;
-    });
-    if (!hasData) {
-      xuChartEmpty("xuChartRecent", "近 7 天暂无新增数据");
-      return;
-    }
-    var chart = xuChartPrepare("xuChartRecent");
-    if (!chart) {
-      return;
-    }
-    chart.setOption({
-      color: ["#2e7d5b", "#e07b39"],
-      tooltip: { trigger: "axis" },
-      legend: { data: ["新增书评", "新增用户"], right: 0, top: 0, textStyle: { color: "#666" } },
-      grid: { left: 8, right: 16, top: 38, bottom: 6, containLabel: true },
-      xAxis: {
-        type: "category",
-        boundaryGap: false,
-        data: rows.map(function (row) { return row.date; }),
-        axisLine: { lineStyle: { color: "#dddddd" } },
-        axisTick: { show: false },
-        axisLabel: { color: "#999999" }
-      },
-      yAxis: {
-        type: "value",
-        minInterval: 1,
-        axisLine: { show: false },
-        axisTick: { show: false },
-        splitLine: { lineStyle: { color: "#f0f0f0" } },
-        axisLabel: { color: "#999999" }
-      },
-      series: [
-        {
-          name: "新增书评",
-          type: "line",
-          smooth: true,
-          symbolSize: 7,
-          data: rows.map(function (row) { return Number(row.reviews) || 0; }),
-          areaStyle: { opacity: .12 }
-        },
-        {
-          name: "新增用户",
-          type: "line",
-          smooth: true,
-          symbolSize: 7,
-          data: rows.map(function (row) { return Number(row.users) || 0; }),
-          areaStyle: { opacity: .08 }
-        }
-      ]
-    }, true);
-  }
-
-  function xuRenderCategoryChart(rows) {
-    if (!rows || !rows.length) {
-      xuChartEmpty("xuChartCategory", "暂无分类图书数据");
-      return;
-    }
-    var chart = xuChartPrepare("xuChartCategory");
-    if (!chart) {
-      return;
-    }
-    chart.setOption({
-      color: ["#2e7d5b", "#4a9c76", "#e07b39", "#8fbfa8", "#c9a227", "#6b8fbf", "#b06ab3", "#7a8b99"],
-      tooltip: { trigger: "item", formatter: "{b}：{c} 本（{d}%）" },
-      legend: {
-        type: "scroll",
-        orient: "vertical",
-        right: 0,
-        top: "middle",
-        itemWidth: 10,
-        itemHeight: 10,
-        textStyle: { color: "#666", fontSize: 12 }
-      },
-      series: [{
-        type: "pie",
-        radius: ["42%", "68%"],
-        center: ["38%", "50%"],
-        avoidLabelOverlap: true,
-        itemStyle: { borderColor: "#ffffff", borderWidth: 2 },
-        label: { show: false },
-        emphasis: { label: { show: true, fontWeight: 600, formatter: "{b}\n{c} 本" } },
-        data: rows.map(function (row) {
-          return { name: row.name, value: Number(row.value) || 0 };
-        })
-      }]
-    }, true);
-  }
-
-  function xuRenderRatingChart(rows) {
-    if (!rows || !rows.length) {
-      xuChartEmpty("xuChartRating", "暂无评分数据");
-      return;
-    }
-    var hasData = rows.some(function (row) { return Number(row.count) > 0; });
-    if (!hasData) {
-      xuChartEmpty("xuChartRating", "暂无评分数据");
-      return;
-    }
-    var chart = xuChartPrepare("xuChartRating");
-    if (!chart) {
-      return;
-    }
-    chart.setOption({
-      color: ["#2e7d5b"],
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 8, right: 16, top: 24, bottom: 6, containLabel: true },
-      xAxis: {
-        type: "category",
-        data: rows.map(function (row) { return row.range; }),
-        axisLine: { lineStyle: { color: "#dddddd" } },
-        axisTick: { show: false },
-        axisLabel: { color: "#999999" }
-      },
-      yAxis: {
-        type: "value",
-        minInterval: 1,
-        axisLine: { show: false },
-        axisTick: { show: false },
-        splitLine: { lineStyle: { color: "#f0f0f0" } },
-        axisLabel: { color: "#999999" }
-      },
-      series: [{
-        name: "图书数量",
-        type: "bar",
-        barWidth: "46%",
-        itemStyle: { borderRadius: [4, 4, 0, 0] },
-        data: rows.map(function (row) { return Number(row.count) || 0; })
-      }]
-    }, true);
-  }
-
-  function xuRenderTopViewed(rows) {
-    var tbody = document.getElementById("xuTopViewedBody");
-    if (!tbody) {
-      return;
-    }
-    if (!rows || !rows.length) {
-      tbody.innerHTML = xuEmptyRow(3, "暂无浏览数据");
-      return;
-    }
-    tbody.innerHTML = rows.map(function (row, index) {
-      return '<tr>' +
-        '<td>' + (index + 1) + '</td>' +
-        '<td><div class="xu_admin-cell-title">' + xuEsc(row.xu_title) + '</div></td>' +
-        '<td>' + xuNum(row.xu_views).toLocaleString() + '</td>' +
-        '</tr>';
-    }).join("");
-  }
-
-  async function xuLoadDashboard() {
-    var cards = { books: "-", categories: "-", users: "-", reviews: "-" };
-    document.querySelectorAll("[data-card]").forEach(function (el) {
-      el.textContent = cards[el.getAttribute("data-card")] || "-";
-    });
-    try {
-      var data = await XU.api.get("/admin/stat/overview");
-      console.log("[admin] 仪表盘统计：", data);
-      var cardData = data.cards || {};
-      document.querySelectorAll("[data-card]").forEach(function (el) {
-        var key = el.getAttribute("data-card");
-        el.textContent = xuNum(cardData[key]).toLocaleString();
-      });
-      xuRenderRecentChart(data.recent7 || []);
-      xuRenderCategoryChart(data.categoryDist || []);
-      xuRenderRatingChart(data.ratingDist || []);
-      xuRenderTopViewed(data.topViewed || []);
-    } catch (xu_err) {
-      console.error("[admin] 仪表盘加载失败：", xu_err);
-      xuChartEmpty("xuChartRecent", "统计数据加载失败");
-      xuChartEmpty("xuChartCategory", "统计数据加载失败");
-      xuChartEmpty("xuChartRating", "统计数据加载失败");
-      xuRenderTopViewed([]);
-      XU.toast((xu_err && xu_err.message) || "统计数据加载失败", "error");
-    }
-  }
-
-  window.addEventListener("resize", function () {
-    Object.keys(xu_charts).forEach(function (key) {
-      if (xu_charts[key]) {
-        xu_charts[key].resize();
-      }
-    });
-  });
-
-  function xuDashboardInit() {
-    XU.admin._refresh = xuLoadDashboard;
-    xuLoadDashboard();
-  }
-
-  /* ==================== 图书管理 ==================== */
-
-  var xuBooksState = { page: 1, size: 8, kw: "", categoryId: "", list: [], total: 0 };
-  var xuCategoryOptionsPromise = null;
-
-  function xuFillCategoryOptions(select, list, placeholder) {
-    if (!select) {
-      return;
-    }
-    var current = select.value;
-    var html = '<option value="">' + xuEsc(placeholder) + '</option>';
-    html += (list || []).map(function (item) {
-      return '<option value="' + xuEsc(item.id) + '">' + xuEsc(item.xu_name) + '</option>';
-    }).join("");
-    select.innerHTML = html;
-    if (current) {
-      select.value = current;
-    }
-  }
-
-  async function xuLoadBookCategories() {
-    if (xuCategoryOptionsPromise) {
-      return xuCategoryOptionsPromise;
-    }
-    xuCategoryOptionsPromise = (async function () {
-      try {
-        var data = await XU.api.get("/categories/list");
-        console.log("[admin] 分类选项：", data);
-        var list = data.list || [];
-        xuFillCategoryOptions(document.getElementById("xuBooksCategory"), list, "全部分类");
-        xuFillCategoryOptions(document.getElementById("xuBookCategory"), list, "请选择分类");
-      } catch (xu_err) {
-        xuCategoryOptionsPromise = null;
-        console.error("[admin] 分类选项加载失败：", xu_err);
-      }
-    })();
-    return xuCategoryOptionsPromise;
-  }
-
-  async function xuLoadBooks() {
-    var tbody = document.getElementById("xuBooksBody");
-    var count = document.getElementById("xuBooksCount");
-    if (!tbody) {
-      return;
-    }
-    tbody.innerHTML = xuLoadingRow(9);
-    xuSetCount(count, "加载中…");
-    try {
-      var response;
-      if (xuBooksState.categoryId) {
-        response = await XU.api.get("/admin/books", { page: 1, size: 50, kw: xuBooksState.kw });
-        var filtered = (response.list || []).filter(function (book) {
-          return String(book.xu_category_id) === String(xuBooksState.categoryId);
-        });
-        xuBooksState.total = filtered.length;
-        var maxPage = Math.max(1, Math.ceil(filtered.length / xuBooksState.size));
-        if (xuBooksState.page > maxPage) {
-          xuBooksState.page = maxPage;
-        }
-        var start = (xuBooksState.page - 1) * xuBooksState.size;
-        xuBooksState.list = filtered.slice(start, start + xuBooksState.size);
+    return xu_promise.then(function (xu_res) {
+      var xu_result = xu_res || { code: -1, message: "空响应", data: null };
+      if (xu_result.code === 0) {
+        console.log("[xu_admin] " + xu_method + " " + xu_path + " 成功：", xu_result.data);
       } else {
-        response = await XU.api.get("/admin/books", {
-          page: xuBooksState.page,
-          size: xuBooksState.size,
-          kw: xuBooksState.kw
-        });
-        xuBooksState.total = xuNum(response.total);
-        xuBooksState.list = response.list || [];
+        console.error("[xu_admin] " + xu_method + " " + xu_path + " 失败：", xu_result);
       }
-      console.log("[admin] 图书列表：", response);
-      xuRenderBooks();
-    } catch (xu_err) {
-      tbody.innerHTML = xuEmptyRow(9, "图书加载失败，请重试");
-      xuSetCount(count, "");
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuRenderBooks() {
-    var tbody = document.getElementById("xuBooksBody");
-    var count = document.getElementById("xuBooksCount");
-    var pager = document.getElementById("xuBooksPager");
-    if (!tbody) {
-      return;
-    }
-    if (!xuBooksState.list.length) {
-      tbody.innerHTML = xuEmptyRow(9, "暂无符合条件的图书");
-    } else {
-      tbody.innerHTML = xuBooksState.list.map(function (book) {
-        return '<tr>' +
-          '<td><img class="xu_admin-thumb" src="' + XU.cover(book.xu_cover) + '" alt="' + xuEsc(book.xu_title) + '"></td>' +
-          '<td>' +
-          '<div class="xu_admin-cell-title">' + xuEsc(book.xu_title) + '</div>' +
-          '<div class="xu_admin-cell-sub">' + xuEsc(book.xu_subtitle || "—") + '</div>' +
-          '</td>' +
-          '<td class="xu_admin-nowrap">' + xuEsc(book.xu_author) + '</td>' +
-          '<td class="xu_admin-nowrap">' + xuEsc(book.xu_category_name || "未分类") + '</td>' +
-          '<td><span class="xu_rating">' + XU.icon("star", "xu-icon--fill") +
-          xuNum(book.xu_rating).toFixed(1) + '</span></td>' +
-          '<td class="xu_admin-nowrap">' + XU.money(book.xu_price) + '</td>' +
-          '<td>' + xuNum(book.xu_views).toLocaleString() + '</td>' +
-          '<td>' + xuBookStatusBadge(book.xu_status) + '</td>' +
-          '<td><div class="xu_admin-actions">' +
-          '<button type="button" class="xu_admin-linkbtn" data-act="edit" data-id="' + xuEsc(book.id) + '">编辑</button>' +
-          '<button type="button" class="xu_admin-linkbtn xu_admin-linkbtn--danger" data-act="del" data-id="' + xuEsc(book.id) + '">删除</button>' +
-          '</div></td>' +
-          '</tr>';
-      }).join("");
-    }
-    xuSetCount(count, "共 " + xuBooksState.total + " 本图书");
-    XU.layout.renderPager(pager, xuBooksState.total, xuBooksState.page, xuBooksState.size, function (page) {
-      xuBooksState.page = page;
-      xuLoadBooks();
+      return xu_result;
+    }, function (xu_err) {
+      console.error("[xu_admin] " + xu_method + " " + xu_path + " 异常：", xu_err);
+      return { code: -1, message: "请求异常，请稍后重试", data: null };
     });
   }
 
-  function xuOpenBookForm(book) {
-    var form = document.getElementById("xuBookForm");
-    var title = document.getElementById("xuBookModalTitle");
+  /* ==================== 登录守卫 ==================== */
+  function xu_render_top_user() {
+    var xu_area = document.querySelector("[data-xu-admin-user]");
+    if (!xu_area) {
+      return;
+    }
+    var xu_user = window.xu_get_user ? window.xu_get_user() : null;
+    if (!xu_user) {
+      xu_area.textContent = "未登录";
+      return;
+    }
+    var xu_nick = xu_user.xu_nickname || xu_user.nickname || xu_user.email || "管理员";
+    var xu_role = xu_user.xu_role || xu_user.role;
+    var xu_role_text = xu_role === "admin" ? "管理员" : "普通用户";
+    var xu_role_class = xu_role === "admin" ? "xu_badge_blue" : "xu_badge_gray";
+    xu_area.innerHTML = "你好，<strong>" + xu_esc(xu_nick) + "</strong>" +
+      '<span class="xu_role_badge ' + xu_role_class + '">' + xu_role_text + "</span>";
+  }
+
+  function xu_highlight_side() {
+    document.querySelectorAll("[data-xu-nav]").forEach(function (xu_link) {
+      var xu_href = (xu_link.getAttribute("href") || "").split("?")[0];
+      var xu_file = xu_href.split("/").pop();
+      if (xu_file && xu_file === xu_admin_page_name) {
+        xu_link.classList.add("is_active");
+      }
+    });
+  }
+
+  function xu_bind_logout() {
+    document.querySelectorAll("[data-xu-admin-logout]").forEach(function (xu_link) {
+      xu_link.addEventListener("click", function (xu_event) {
+        xu_event.preventDefault();
+        if (window.xu_clear_session) {
+          window.xu_clear_session();
+        }
+        console.log("[xu_admin] 管理员退出登录");
+        if (window.xu_toast) {
+          window.xu_toast("已退出登录", "success");
+        }
+        window.setTimeout(function () {
+          window.location.href = "../index.html";
+        }, 500);
+      });
+    });
+  }
+
+  function xu_render_forbidden() {
+    var xu_content = document.querySelector(".xu_admin_content");
+    var xu_user = window.xu_get_user ? window.xu_get_user() : null;
+    var xu_name = (xu_user && (xu_user.xu_nickname || xu_user.email)) || "当前账号";
+    if (xu_content) {
+      xu_content.innerHTML = '' +
+        '<section class="xu_admin_card xu_admin_forbidden">' +
+          "<h1>无权限访问后台</h1>" +
+          "<p>账号「" + xu_esc(xu_name) + "」不是管理员，无法查看后台数据。</p>" +
+          '<div class="xu_admin_forbidden_actions">' +
+            '<a class="xu_btn xu_btn_primary" href="../index.html">返回前台</a>' +
+            '<a class="xu_btn" href="../xu_login.html?redirect=' +
+              encodeURIComponent("admin/" + xu_admin_page_name) + '">切换管理员账号</a>' +
+          "</div>" +
+        "</section>";
+    }
+    xu_render_top_user();
+    xu_highlight_side();
+  }
+
+  function xu_guard() {
+    var xu_token = window.xu_get_token ? window.xu_get_token() : "";
+    if (!xu_token) {
+      var xu_redirect = "admin/" + xu_admin_page_name + window.location.search;
+      console.log("[xu_admin] 未登录，跳转登录页，redirect=", xu_redirect);
+      window.location.replace("../xu_login.html?redirect=" + encodeURIComponent(xu_redirect));
+      return false;
+    }
+    if (!window.xu_is_admin || !window.xu_is_admin()) {
+      console.error("[xu_admin] 当前账号不是管理员，拒绝加载后台数据");
+      xu_render_forbidden();
+      return false;
+    }
+    return true;
+  }
+
+  /* ==================== 分页 ==================== */
+  function xu_render_pager(xu_holder, xu_total, xu_page, xu_size, xu_on_change) {
+    if (!xu_holder) {
+      return;
+    }
+    var xu_total_num = Math.max(0, Number(xu_total) || 0);
+    var xu_size_num = Math.max(1, Number(xu_size) || 10);
+    var xu_total_pages = Math.max(1, Math.ceil(xu_total_num / xu_size_num));
+    var xu_current = Math.min(xu_total_pages, Math.max(1, Number(xu_page) || 1));
+
+    if (xu_total_num === 0) {
+      xu_holder.innerHTML = "";
+      return;
+    }
+
+    var xu_start = Math.max(1, xu_current - 2);
+    var xu_end = Math.min(xu_total_pages, xu_start + 4);
+    xu_start = Math.max(1, xu_end - 4);
+
+    var xu_html = '<button type="button" class="xu_admin_pager_btn" data-xu-page="' +
+      (xu_current - 1) + '"' + (xu_current <= 1 ? " disabled" : "") + ">上一页</button>";
+
+    for (var xu_i = xu_start; xu_i <= xu_end; xu_i += 1) {
+      xu_html += '<button type="button" class="xu_admin_pager_btn' +
+        (xu_i === xu_current ? " is_active" : "") + '" data-xu-page="' + xu_i + '">' +
+        xu_i + "</button>";
+    }
+
+    xu_html += '<button type="button" class="xu_admin_pager_btn" data-xu-page="' +
+      (xu_current + 1) + '"' + (xu_current >= xu_total_pages ? " disabled" : "") + ">下一页</button>";
+    xu_html += '<span class="xu_admin_pager_info">共 ' + xu_total_num + " 条 / " + xu_total_pages + " 页</span>";
+
+    xu_holder.innerHTML = xu_html;
+    xu_holder.querySelectorAll("[data-xu-page]").forEach(function (xu_btn) {
+      xu_btn.addEventListener("click", function () {
+        if (xu_btn.disabled) {
+          return;
+        }
+        var xu_target = Number(xu_btn.getAttribute("data-xu-page"));
+        if (xu_target >= 1 && xu_target <= xu_total_pages && xu_target !== xu_current) {
+          xu_on_change(xu_target);
+        }
+      });
+    });
+  }
+
+  /* ==================== 弹窗 ==================== */
+  function xu_open_modal(xu_modal) {
+    if (!xu_modal) {
+      return;
+    }
+    if (xu_modal.xu_close_timer) {
+      window.clearTimeout(xu_modal.xu_close_timer);
+      xu_modal.xu_close_timer = null;
+    }
+    xu_modal.hidden = false;
+    document.body.classList.add("xu_modal_open");
+    window.requestAnimationFrame(function () {
+      xu_modal.classList.add("is_open");
+    });
+  }
+
+  function xu_close_modal(xu_modal) {
+    if (!xu_modal || xu_modal.hidden) {
+      return;
+    }
+    xu_modal.classList.remove("is_open");
+    document.body.classList.remove("xu_modal_open");
+    xu_modal.xu_close_timer = window.setTimeout(function () {
+      xu_modal.hidden = true;
+      xu_modal.xu_close_timer = null;
+    }, 220);
+  }
+
+  function xu_setup_modal(xu_modal) {
+    if (!xu_modal) {
+      return;
+    }
+    xu_modal.querySelectorAll("[data-xu-modal-close]").forEach(function (xu_el) {
+      xu_el.addEventListener("click", function () {
+        xu_close_modal(xu_modal);
+      });
+    });
+    document.addEventListener("keydown", function (xu_event) {
+      if (xu_event.key === "Escape" || xu_event.keyCode === 27) {
+        xu_close_modal(xu_modal);
+      }
+    });
+  }
+
+  function xu_modal_error(xu_modal, xu_message) {
+    var xu_box = xu_modal ? xu_modal.querySelector("[data-xu-form-error]") : null;
+    if (xu_box) {
+      xu_box.textContent = xu_message || "";
+    }
+  }
+
+  /* ==================== 表单工具 ==================== */
+  function xu_field(form, xu_name) {
+    return form && form.elements ? form.elements[xu_name] : null;
+  }
+
+  function xu_value(form, xu_name) {
+    var xu_el = xu_field(form, xu_name);
+    return xu_el ? String(xu_el.value || "").trim() : "";
+  }
+
+  function xu_set_value(form, xu_name, xu_value_data) {
+    var xu_el = xu_field(form, xu_name);
+    if (!xu_el) {
+      return;
+    }
+    xu_el.value = xu_value_data === undefined || xu_value_data === null ? "" : String(xu_value_data);
+  }
+
+  function xu_read_number(form, xu_name) {
+    var xu_raw = xu_value(form, xu_name);
+    if (xu_raw === "") {
+      return null;
+    }
+    var xu_num = Number(xu_raw);
+    return isNaN(xu_num) ? null : xu_num;
+  }
+
+  function xu_validate(form) {
+    var xu_missing = [];
+    form.querySelectorAll("[required]").forEach(function (xu_el) {
+      var xu_text = String(xu_el.value || "").trim();
+      if (!xu_text) {
+        xu_missing.push(xu_el.getAttribute("data-xu-label") || xu_el.name || "必填项");
+        xu_el.classList.add("is_invalid");
+      } else {
+        xu_el.classList.remove("is_invalid");
+      }
+    });
+    return xu_missing.length ? "请完善必填项：" + xu_missing.join("、") : "";
+  }
+
+  function xu_reset_form(form) {
     if (!form) {
       return;
     }
     form.reset();
-    xuClearErrors(form);
-    form.setAttribute("data-id", book ? book.id : "");
-    if (title) {
-      title.textContent = book ? "编辑图书" : "新增图书";
-    }
-    var data = book || {
-      xu_cover: "./images/books/xu_book_01.svg",
-      xu_rating: 0,
-      xu_rating_count: 0,
-      xu_status: "on",
-      xu_tags: []
-    };
-    var category = document.getElementById("xuBookCategory");
-    if (category && category.options.length <= 1) {
-      xuLoadBookCategories().then(function () {
-        xuFillForm(form, data);
-      });
-    } else {
-      xuFillForm(form, data);
-    }
-    xuOpenModal("xuBookModal");
+    form.querySelectorAll(".is_invalid").forEach(function (xu_el) {
+      xu_el.classList.remove("is_invalid");
+    });
   }
 
-  async function xuSubmitBook(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    if (!xuValidate(form)) {
-      XU.toast("请先完善表单必填项", "error");
+  function xu_fill_category_select(xu_select, xu_list) {
+    if (!xu_select) {
       return;
     }
-    var id = form.getAttribute("data-id");
-    var payload = xuFormPayload(form);
-    var submit = form.querySelector('[type="submit"]');
-    if (submit) {
-      submit.disabled = true;
-    }
-    try {
-      if (id) {
-        await XU.api.put("/admin/books/" + id, payload);
-        XU.toast("保存成功", "success");
-      } else {
-        await XU.api.post("/admin/books", payload);
-        XU.toast("新增成功", "success");
-        xuBooksState.page = 1;
-      }
-      xuCloseModal("xuBookModal");
-      xuLoadBooks();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    } finally {
-      if (submit) {
-        submit.disabled = false;
-      }
+    var xu_options = ['<option value="">请选择分类</option>'];
+    (xu_list || []).forEach(function (xu_item) {
+      xu_options.push('<option value="' + xu_esc(xu_item.id) + '">' + xu_esc(xu_item.xu_name) + "</option>");
+    });
+    xu_select.innerHTML = xu_options.join("");
+  }
+
+  function xu_set_submit_disabled(form, xu_disabled) {
+    var xu_btn = form ? form.querySelector("[data-xu-submit]") : null;
+    if (xu_btn) {
+      xu_btn.disabled = !!xu_disabled;
     }
   }
 
-  function xuFindById(list, id) {
-    for (var i = 0; i < list.length; i += 1) {
-      if (String(list[i].id) === String(id)) {
-        return list[i];
+  /* ==================== 徽标 ==================== */
+  function xu_badge(xu_text, xu_type) {
+    return '<span class="xu_badge xu_badge_' + xu_type + '">' + xu_esc(xu_text) + "</span>";
+  }
+
+  function xu_book_status_badge(xu_status) {
+    return xu_status === "on" ? xu_badge("上架", "green") : xu_badge("下架", "gray");
+  }
+
+  function xu_review_status_badge(xu_status) {
+    if (xu_status === "published") {
+      return xu_badge("已发布", "green");
+    }
+    if (xu_status === "pending") {
+      return xu_badge("待审核", "orange");
+    }
+    if (xu_status === "hidden") {
+      return xu_badge("已隐藏", "gray");
+    }
+    return xu_badge(xu_status || "未知", "gray");
+  }
+
+  function xu_user_status_badge(xu_status) {
+    return xu_status === "disabled" ? xu_badge("已禁用", "red") : xu_badge("正常", "green");
+  }
+
+  function xu_role_text_badge(xu_role) {
+    return xu_role === "admin" ? xu_badge("管理员", "blue") : xu_badge("普通用户", "gray");
+  }
+
+  function xu_find_row(xu_rows, xu_id) {
+    for (var xu_i = 0; xu_i < xu_rows.length; xu_i += 1) {
+      if (String(xu_rows[xu_i].id) === String(xu_id)) {
+        return xu_rows[xu_i];
       }
     }
     return null;
   }
 
-  async function xuBooksTableClick(event) {
-    var btn = event.target.closest("button[data-act]");
-    if (!btn) {
-      return;
-    }
-    var id = btn.getAttribute("data-id");
-    var book = xuFindById(xuBooksState.list, id);
-    if (btn.getAttribute("data-act") === "edit") {
-      if (book) {
-        xuOpenBookForm(book);
+  /* ==================== 仪表盘 ==================== */
+  function xu_init_dashboard() {
+    var xu_charts = {};
+    var xu_stat_els = document.querySelectorAll("[data-xu-stat]");
+    var xu_top_body = document.querySelector("[data-xu-top-viewed]");
+    var xu_refresh = document.querySelector("[data-xu-refresh]");
+
+    function xu_chart_of(xu_key, xu_selector) {
+      var xu_el = document.querySelector(xu_selector);
+      if (!xu_el) {
+        return null;
       }
-      return;
-    }
-    var ok = await xuConfirm("删除图书", "确定删除《" + (book ? book.xu_title : "该图书") + "》吗？删除后不可恢复。");
-    if (!ok) {
-      return;
-    }
-    try {
-      await XU.api.del("/admin/books/" + id);
-      XU.toast("删除成功", "success");
-      if (xuBooksState.list.length === 1 && xuBooksState.page > 1) {
-        xuBooksState.page -= 1;
+      if (!window.echarts) {
+        console.error("[xu_admin] ECharts 未加载，无法渲染图表：" + xu_key);
+        xu_el.innerHTML = '<p class="xu_admin_state">图表库加载失败</p>';
+        return null;
       }
-      xuLoadBooks();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
+      if (!xu_charts[xu_key]) {
+        xu_charts[xu_key] = window.echarts.init(xu_el);
+      }
+      return xu_charts[xu_key];
     }
+
+    function xu_render_cards(xu_cards) {
+      xu_stat_els.forEach(function (xu_el) {
+        var xu_key = xu_el.getAttribute("data-xu-stat");
+        var xu_value_data = xu_cards ? xu_cards[xu_key] : 0;
+        xu_el.textContent = String(xu_value_data === undefined || xu_value_data === null ? 0 : xu_value_data);
+      });
+    }
+
+    function xu_render_top(xu_list) {
+      if (!xu_top_body) {
+        return;
+      }
+      var xu_rows = Array.isArray(xu_list) ? xu_list : [];
+      if (!xu_rows.length) {
+        xu_top_body.innerHTML = '<tr><td colspan="3" class="xu_admin_state">暂无浏览数据</td></tr>';
+        return;
+      }
+      xu_top_body.innerHTML = xu_rows.map(function (xu_item, xu_index) {
+        return "<tr>" +
+          '<td class="xu_rank_no">' + (xu_index + 1) + "</td>" +
+          "<td>" + xu_esc(xu_item.xu_title || "未命名") + "</td>" +
+          "<td>" + xu_to_number(xu_item.xu_views, 0) + "</td>" +
+        "</tr>";
+      }).join("");
+    }
+
+    function xu_draw_category(xu_list) {
+      var xu_chart = xu_chart_of("category", '[data-xu-chart="category"]');
+      if (!xu_chart) {
+        return;
+      }
+      var xu_data = (Array.isArray(xu_list) ? xu_list : []).map(function (xu_item) {
+        return { name: xu_item.name || "未分类", value: xu_to_number(xu_item.value, 0) };
+      });
+      xu_chart.setOption({
+        tooltip: { trigger: "item", formatter: "{b}: {c} 本 ({d}%)" },
+        legend: { bottom: 0, type: "scroll", textStyle: { fontSize: 11, color: "#666" } },
+        color: ["#008025", "#3fbf6b", "#3377bd", "#7fb3e3", "#ff9900", "#f5b942", "#8e6bbf", "#b39ddb", "#c0392b", "#e57373"],
+        series: [{
+          name: "分类图书数",
+          type: "pie",
+          radius: ["38%", "62%"],
+          center: ["50%", "44%"],
+          avoidLabelOverlap: true,
+          itemStyle: { borderColor: "#ffffff", borderWidth: 2 },
+          label: { formatter: "{b}\n{c}本", fontSize: 11, color: "#555" },
+          labelLine: { length: 8, length2: 6 },
+          data: xu_data
+        }]
+      }, true);
+    }
+
+    function xu_draw_recent(xu_list) {
+      var xu_chart = xu_chart_of("recent", '[data-xu-chart="recent"]');
+      if (!xu_chart) {
+        return;
+      }
+      var xu_rows = Array.isArray(xu_list) ? xu_list : [];
+      var xu_dates = xu_rows.map(function (xu_item) {
+        var xu_date = String(xu_item.date || "");
+        return xu_date.length > 5 ? xu_date.slice(5) : xu_date;
+      });
+      var xu_reviews = xu_rows.map(function (xu_item) {
+        return xu_to_number(xu_item.reviews, 0);
+      });
+      var xu_users = xu_rows.map(function (xu_item) {
+        return xu_to_number(xu_item.users, 0);
+      });
+      xu_chart.setOption({
+        tooltip: { trigger: "axis" },
+        legend: { top: 0, data: ["新增书评", "新增用户"], textStyle: { color: "#666" } },
+        grid: { left: 40, right: 20, top: 44, bottom: 30 },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: xu_dates,
+          axisLine: { lineStyle: { color: "#dddddd" } },
+          axisTick: { show: false },
+          axisLabel: { color: "#888888" }
+        },
+        yAxis: {
+          type: "value",
+          minInterval: 1,
+          axisLine: { show: false },
+          splitLine: { lineStyle: { color: "#f0f1f3" } },
+          axisLabel: { color: "#888888" }
+        },
+        series: [
+          {
+            name: "新增书评",
+            type: "line",
+            smooth: true,
+            symbolSize: 6,
+            data: xu_reviews,
+            itemStyle: { color: "#008025" },
+            lineStyle: { width: 2 },
+            areaStyle: { color: "rgba(0,128,37,0.08)" }
+          },
+          {
+            name: "新增用户",
+            type: "line",
+            smooth: true,
+            symbolSize: 6,
+            data: xu_users,
+            itemStyle: { color: "#3377bd" },
+            lineStyle: { width: 2 }
+          }
+        ]
+      }, true);
+    }
+
+    function xu_draw_rating(xu_list) {
+      var xu_chart = xu_chart_of("rating", '[data-xu-chart="rating"]');
+      if (!xu_chart) {
+        return;
+      }
+      var xu_rows = Array.isArray(xu_list) ? xu_list : [];
+      xu_chart.setOption({
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+        grid: { left: 44, right: 20, top: 24, bottom: 34 },
+        xAxis: {
+          type: "category",
+          data: xu_rows.map(function (xu_item) {
+            return xu_item.range || "-";
+          }),
+          axisLine: { lineStyle: { color: "#dddddd" } },
+          axisTick: { show: false },
+          axisLabel: { color: "#888888" }
+        },
+        yAxis: {
+          type: "value",
+          minInterval: 1,
+          axisLine: { show: false },
+          splitLine: { lineStyle: { color: "#f0f1f3" } },
+          axisLabel: { color: "#888888" }
+        },
+        series: [{
+          name: "图书数量",
+          type: "bar",
+          barWidth: 26,
+          itemStyle: { color: "#008025", borderRadius: [3, 3, 0, 0] },
+          label: { show: true, position: "top", color: "#666666" },
+          data: xu_rows.map(function (xu_item) {
+            return xu_to_number(xu_item.count, 0);
+          })
+        }]
+      }, true);
+    }
+
+    function xu_load_dashboard() {
+      console.log("[xu_admin] 加载仪表盘统计数据");
+      xu_stat_els.forEach(function (xu_el) {
+        xu_el.textContent = "…";
+      });
+      xu_call("GET", "/admin/stat/overview").then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_stat_els.forEach(function (xu_el) {
+            xu_el.textContent = "--";
+          });
+          xu_notify_error(xu_res.message || "统计数据加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        console.log("[xu_admin] 仪表盘接口数据：", xu_data);
+        xu_render_cards(xu_data.cards || {});
+        xu_render_top(xu_data.topViewed || []);
+        xu_draw_category(xu_data.categoryDist || []);
+        xu_draw_recent(xu_data.recent7 || []);
+        xu_draw_rating(xu_data.ratingDist || []);
+      });
+    }
+
+    if (xu_refresh) {
+      xu_refresh.addEventListener("click", xu_load_dashboard);
+    }
+    window.addEventListener("resize", xu_debounce(function () {
+      Object.keys(xu_charts).forEach(function (xu_key) {
+        if (xu_charts[xu_key]) {
+          xu_charts[xu_key].resize();
+        }
+      });
+    }, 120));
+
+    xu_load_dashboard();
   }
 
-  function xuBooksInit() {
-    var form = document.getElementById("xuBookForm");
-    var tbody = document.getElementById("xuBooksBody");
-    var kw = document.getElementById("xuBooksKw");
-    var category = document.getElementById("xuBooksCategory");
-    var add = document.getElementById("xuBookAdd");
-    var timer = null;
+  /* ==================== 图书管理 ==================== */
+  function xu_init_books() {
+    var xu_search = document.querySelector("[data-xu-search]");
+    var xu_tbody = document.querySelector("[data-xu-tbody]");
+    var xu_pager = document.querySelector("[data-xu-pager]");
+    var xu_total = document.querySelector("[data-xu-total]");
+    var xu_add_btn = document.querySelector("[data-xu-add]");
+    var xu_modal = document.querySelector("[data-xu-modal]");
+    var xu_form = xu_modal ? xu_modal.querySelector("[data-xu-form]") : null;
+    var xu_title_el = xu_modal ? xu_modal.querySelector("[data-xu-modal-title]") : null;
+    var xu_category_select = xu_field(xu_form, "xu_category_id");
 
-    xuBindModalClose(document.getElementById("xuBookModal"));
-    if (form) {
-      form.addEventListener("submit", xuSubmitBook);
-    }
-    if (add) {
-      add.addEventListener("click", function () { xuOpenBookForm(null); });
-    }
-    if (tbody) {
-      tbody.addEventListener("click", xuBooksTableClick);
-    }
-    if (kw) {
-      kw.addEventListener("input", function () {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          xuBooksState.kw = kw.value.trim();
-          xuBooksState.page = 1;
-          xuLoadBooks();
-        }, 300);
-      });
-    }
-    if (category) {
-      category.addEventListener("change", function () {
-        xuBooksState.categoryId = category.value;
-        xuBooksState.page = 1;
-        xuLoadBooks();
+    var xu_ui = { page: 1, size: 10, kw: "", rows: [], category_map: {}, edit_id: null };
+
+    xu_setup_modal(xu_modal);
+
+    function xu_load_categories() {
+      return xu_call("GET", "/categories/list").then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "分类列表加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        var xu_list = Array.isArray(xu_data.list) ? xu_data.list : [];
+        xu_ui.category_map = {};
+        xu_list.forEach(function (xu_item) {
+          xu_ui.category_map[String(xu_item.id)] = xu_item.xu_name;
+        });
+        xu_fill_category_select(xu_category_select, xu_list);
       });
     }
 
-    XU.admin._refresh = xuLoadBooks;
-    xuLoadBookCategories();
-    xuLoadBooks();
+    function xu_render_books(xu_list, xu_total_num) {
+      if (!xu_tbody) {
+        return;
+      }
+      if (xu_total) {
+        xu_total.textContent = "共 " + xu_total_num + " 本";
+      }
+      if (!xu_list.length) {
+        xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_state">暂无符合条件的图书</td></tr>';
+        return;
+      }
+      xu_tbody.innerHTML = xu_list.map(function (xu_book) {
+        var xu_category = xu_book.xu_category_name ||
+          xu_ui.category_map[String(xu_book.xu_category_id)] || "未分类";
+        var xu_rating = xu_book.xu_rating === null || xu_book.xu_rating === undefined ? "-" : xu_book.xu_rating;
+        return "<tr>" +
+          "<td>" +
+            '<img class="xu_table_cover" src="' + xu_esc(xu_img_src(xu_book.xu_cover)) +
+              '" alt="' + xu_esc(xu_book.xu_title) + '">' +
+          "</td>" +
+          "<td><span class=\"xu_table_title\" title=\"" + xu_esc(xu_book.xu_title) + "\">" +
+            xu_esc(xu_book.xu_title || "未命名") + "</span></td>" +
+          "<td>" + xu_esc(xu_book.xu_author || "-") + "</td>" +
+          "<td>" + xu_esc(xu_category) + "</td>" +
+          "<td>" + xu_esc(xu_rating) + "</td>" +
+          '<td class="xu_price">' + xu_price_text(xu_book.xu_price) + "</td>" +
+          "<td>" + xu_book_status_badge(xu_book.xu_status) + "</td>" +
+          "<td><div class=\"xu_table_actions\">" +
+            '<button type="button" class="xu_btn xu_btn_sm" data-xu-edit="' + xu_esc(xu_book.id) + '">编辑</button>' +
+            '<button type="button" class="xu_btn xu_btn_sm xu_btn_danger" data-xu-del="' + xu_esc(xu_book.id) + '">删除</button>' +
+          "</div></td>" +
+        "</tr>";
+      }).join("");
+
+      xu_tbody.querySelectorAll("[data-xu-edit]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_open_edit(xu_btn.getAttribute("data-xu-edit"));
+        });
+      });
+      xu_tbody.querySelectorAll("[data-xu-del]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_delete_book(xu_btn.getAttribute("data-xu-del"));
+        });
+      });
+    }
+
+    function xu_load_books() {
+      if (xu_tbody) {
+        xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_loading">加载中…</td></tr>';
+      }
+      xu_call("GET", "/admin/books", { page: xu_ui.page, size: xu_ui.size, kw: xu_ui.kw }).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          if (xu_tbody) {
+            xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_state">加载失败，请稍后重试</td></tr>';
+          }
+          xu_notify_error(xu_res.message || "图书列表加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        var xu_list = Array.isArray(xu_data.list) ? xu_data.list : [];
+        var xu_total_num = xu_to_number(xu_data.total, xu_list.length);
+        xu_ui.rows = xu_list;
+        xu_ui.page = xu_to_number(xu_data.page, xu_ui.page);
+        xu_ui.size = xu_to_number(xu_data.size, xu_ui.size);
+        xu_render_books(xu_list, xu_total_num);
+        xu_render_pager(xu_pager, xu_total_num, xu_ui.page, xu_ui.size, function (xu_target) {
+          xu_ui.page = xu_target;
+          xu_load_books();
+        });
+      });
+    }
+
+    function xu_open_new() {
+      if (!xu_form) {
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = null;
+      if (xu_title_el) {
+        xu_title_el.textContent = "新增图书";
+      }
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_open_edit(xu_id) {
+      var xu_book = xu_find_row(xu_ui.rows, xu_id);
+      if (!xu_form || !xu_book) {
+        xu_notify_error("未找到该图书数据");
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = xu_book.id;
+      if (xu_title_el) {
+        xu_title_el.textContent = "编辑图书";
+      }
+      xu_set_value(xu_form, "xu_title", xu_book.xu_title);
+      xu_set_value(xu_form, "xu_subtitle", xu_book.xu_subtitle);
+      xu_set_value(xu_form, "xu_author", xu_book.xu_author);
+      xu_set_value(xu_form, "xu_publisher", xu_book.xu_publisher);
+      xu_set_value(xu_form, "xu_publish_date", xu_fmt_day(xu_book.xu_publish_date));
+      xu_set_value(xu_form, "xu_isbn", xu_book.xu_isbn);
+      xu_set_value(xu_form, "xu_category_id", xu_book.xu_category_id);
+      xu_set_value(xu_form, "xu_cover", xu_book.xu_cover);
+      xu_set_value(xu_form, "xu_rating", xu_book.xu_rating);
+      xu_set_value(xu_form, "xu_rating_count", xu_book.xu_rating_count);
+      xu_set_value(xu_form, "xu_price", xu_book.xu_price);
+      xu_set_value(xu_form, "xu_summary", xu_book.xu_summary);
+      xu_set_value(xu_form, "xu_detail", xu_book.xu_detail);
+      xu_set_value(xu_form, "xu_tags", Array.isArray(xu_book.xu_tags) ? xu_book.xu_tags.join(",") : xu_book.xu_tags);
+      xu_set_value(xu_form, "xu_status", xu_book.xu_status || "on");
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_submit_book(xu_event) {
+      xu_event.preventDefault();
+      if (!xu_form) {
+        return;
+      }
+      var xu_error = xu_validate(xu_form);
+      if (xu_error) {
+        xu_modal_error(xu_modal, xu_error);
+        return;
+      }
+      xu_modal_error(xu_modal, "");
+
+      var xu_tags_raw = xu_value(xu_form, "xu_tags");
+      var xu_tags = xu_tags_raw
+        ? xu_tags_raw.split(/[,，]/).map(function (xu_item) { return xu_item.trim(); }).filter(Boolean)
+        : [];
+
+      var xu_body = {
+        xu_title: xu_value(xu_form, "xu_title"),
+        xu_subtitle: xu_value(xu_form, "xu_subtitle"),
+        xu_author: xu_value(xu_form, "xu_author"),
+        xu_publisher: xu_value(xu_form, "xu_publisher"),
+        xu_publish_date: xu_value(xu_form, "xu_publish_date") || null,
+        xu_isbn: xu_value(xu_form, "xu_isbn") || null,
+        xu_cover: xu_value(xu_form, "xu_cover"),
+        xu_category_id: xu_value(xu_form, "xu_category_id") || null,
+        xu_rating: xu_to_number(xu_read_number(xu_form, "xu_rating"), 0),
+        xu_rating_count: xu_to_number(xu_read_number(xu_form, "xu_rating_count"), 0),
+        xu_price: xu_read_number(xu_form, "xu_price"),
+        xu_summary: xu_value(xu_form, "xu_summary"),
+        xu_detail: xu_value(xu_form, "xu_detail"),
+        xu_tags: xu_tags,
+        xu_status: xu_value(xu_form, "xu_status") || "on"
+      };
+
+      var xu_is_edit = xu_ui.edit_id !== null && xu_ui.edit_id !== undefined;
+      var xu_method = xu_is_edit ? "PUT" : "POST";
+      var xu_path = xu_is_edit ? "/admin/books/" + encodeURIComponent(xu_ui.edit_id) : "/admin/books";
+
+      xu_set_submit_disabled(xu_form, true);
+      xu_call(xu_method, xu_path, xu_body).then(function (xu_res) {
+        xu_set_submit_disabled(xu_form, false);
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "图书保存失败");
+          return;
+        }
+        xu_notify_ok(xu_is_edit ? "图书已更新" : "图书已新增");
+        xu_close_modal(xu_modal);
+        xu_load_books();
+      });
+    }
+
+    function xu_delete_book(xu_id) {
+      var xu_book = xu_find_row(xu_ui.rows, xu_id);
+      var xu_name = xu_book ? xu_book.xu_title : "该图书";
+      if (!window.confirm("确定删除《" + xu_name + "》吗？删除后不可恢复。")) {
+        return;
+      }
+      xu_call("DELETE", "/admin/books/" + encodeURIComponent(xu_id)).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "删除失败");
+          return;
+        }
+        xu_notify_ok("图书已删除");
+        if (xu_ui.rows.length === 1 && xu_ui.page > 1) {
+          xu_ui.page -= 1;
+        }
+        xu_load_books();
+      });
+    }
+
+    if (xu_search) {
+      var xu_search_run = xu_debounce(function () {
+        xu_ui.kw = String(xu_search.value || "").trim();
+        xu_ui.page = 1;
+        xu_load_books();
+      }, 300);
+      xu_search.addEventListener("input", xu_search_run);
+    }
+    if (xu_add_btn) {
+      xu_add_btn.addEventListener("click", xu_open_new);
+    }
+    if (xu_form) {
+      xu_form.addEventListener("submit", xu_submit_book);
+    }
+
+    xu_load_categories().then(xu_load_books);
   }
 
   /* ==================== 分类管理 ==================== */
+  function xu_init_categories() {
+    var xu_search = document.querySelector("[data-xu-search]");
+    var xu_tbody = document.querySelector("[data-xu-tbody]");
+    var xu_pager = document.querySelector("[data-xu-pager]");
+    var xu_total = document.querySelector("[data-xu-total]");
+    var xu_add_btn = document.querySelector("[data-xu-add]");
+    var xu_modal = document.querySelector("[data-xu-modal]");
+    var xu_form = xu_modal ? xu_modal.querySelector("[data-xu-form]") : null;
+    var xu_title_el = xu_modal ? xu_modal.querySelector("[data-xu-modal-title]") : null;
 
-  var xuCategoriesState = { page: 1, size: 8, kw: "", list: [], total: 0 };
+    var xu_ui = { page: 1, size: 10, kw: "", rows: [], edit_id: null };
 
-  async function xuLoadCategories() {
-    var tbody = document.getElementById("xuCategoriesBody");
-    var count = document.getElementById("xuCategoriesCount");
-    if (!tbody) {
-      return;
-    }
-    tbody.innerHTML = xuLoadingRow(7);
-    xuSetCount(count, "加载中…");
-    try {
-      var response = await XU.api.get("/admin/categories", {
-        page: xuCategoriesState.page,
-        size: xuCategoriesState.size,
-        kw: xuCategoriesState.kw
-      });
-      console.log("[admin] 分类列表：", response);
-      xuCategoriesState.total = xuNum(response.total);
-      xuCategoriesState.list = response.list || [];
-      xuRenderCategories();
-    } catch (xu_err) {
-      tbody.innerHTML = xuEmptyRow(7, "分类加载失败，请重试");
-      xuSetCount(count, "");
-      xuHandleError(xu_err);
-    }
-  }
+    xu_setup_modal(xu_modal);
 
-  function xuRenderCategories() {
-    var tbody = document.getElementById("xuCategoriesBody");
-    var count = document.getElementById("xuCategoriesCount");
-    var pager = document.getElementById("xuCategoriesPager");
-    if (!tbody) {
-      return;
-    }
-    if (!xuCategoriesState.list.length) {
-      tbody.innerHTML = xuEmptyRow(7, "暂无分类，先新增一个吧");
-    } else {
-      tbody.innerHTML = xuCategoriesState.list.map(function (item) {
-        return '<tr>' +
-          '<td><div class="xu_admin-cell-title">' + xuEsc(item.xu_name) + '</div></td>' +
-          '<td class="xu_admin-nowrap"><code>' + xuEsc(item.xu_slug) + '</code></td>' +
-          '<td><div class="xu_admin-cell-clip">' + xuEsc(item.xu_desc || "—") + '</div></td>' +
-          '<td>' + xuNum(item.xu_sort) + '</td>' +
-          '<td>' + xuNum(item.xu_book_count) + '</td>' +
-          '<td class="xu_admin-nowrap">' + xuDateTime(item.xu_created_at) + '</td>' +
-          '<td><div class="xu_admin-actions">' +
-          '<button type="button" class="xu_admin-linkbtn" data-act="edit" data-id="' + xuEsc(item.id) + '">编辑</button>' +
-          '<button type="button" class="xu_admin-linkbtn xu_admin-linkbtn--danger" data-act="del" data-id="' + xuEsc(item.id) + '">删除</button>' +
-          '</div></td>' +
-          '</tr>';
+    function xu_render_categories(xu_list, xu_total_num) {
+      if (!xu_tbody) {
+        return;
+      }
+      if (xu_total) {
+        xu_total.textContent = "共 " + xu_total_num + " 个分类";
+      }
+      if (!xu_list.length) {
+        xu_tbody.innerHTML = '<tr><td colspan="6" class="xu_admin_state">暂无符合条件的分类</td></tr>';
+        return;
+      }
+      xu_tbody.innerHTML = xu_list.map(function (xu_item) {
+        return "<tr>" +
+          "<td>" + xu_esc(xu_item.xu_name || "-") + "</td>" +
+          "<td>" + xu_esc(xu_item.xu_slug || "-") + "</td>" +
+          '<td><span class="xu_cell_ellipsis" title="' + xu_esc(xu_item.xu_desc) + '">' +
+            xu_esc(xu_item.xu_desc || "—") + "</span></td>" +
+          "<td>" + xu_esc(xu_item.xu_sort === undefined || xu_item.xu_sort === null ? "-" : xu_item.xu_sort) + "</td>" +
+          "<td>" + xu_to_number(xu_item.xu_book_count, 0) + "</td>" +
+          "<td><div class=\"xu_table_actions\">" +
+            '<button type="button" class="xu_btn xu_btn_sm" data-xu-edit="' + xu_esc(xu_item.id) + '">编辑</button>' +
+            '<button type="button" class="xu_btn xu_btn_sm xu_btn_danger" data-xu-del="' + xu_esc(xu_item.id) + '">删除</button>' +
+          "</div></td>" +
+        "</tr>";
       }).join("");
-    }
-    xuSetCount(count, "共 " + xuCategoriesState.total + " 个分类");
-    XU.layout.renderPager(pager, xuCategoriesState.total, xuCategoriesState.page, xuCategoriesState.size, function (page) {
-      xuCategoriesState.page = page;
-      xuLoadCategories();
-    });
-  }
 
-  function xuOpenCategoryForm(item) {
-    var form = document.getElementById("xuCategoryForm");
-    var title = document.getElementById("xuCategoryModalTitle");
-    if (!form) {
-      return;
-    }
-    form.reset();
-    xuClearErrors(form);
-    form.setAttribute("data-id", item ? item.id : "");
-    if (title) {
-      title.textContent = item ? "编辑分类" : "新增分类";
-    }
-    xuFillForm(form, item || { xu_sort: 0 });
-    xuOpenModal("xuCategoryModal");
-  }
-
-  async function xuSubmitCategory(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    if (!xuValidate(form)) {
-      XU.toast("请先完善表单必填项", "error");
-      return;
-    }
-    var id = form.getAttribute("data-id");
-    var payload = xuFormPayload(form);
-    var submit = form.querySelector('[type="submit"]');
-    if (submit) {
-      submit.disabled = true;
-    }
-    try {
-      if (id) {
-        await XU.api.put("/admin/categories/" + id, payload);
-        XU.toast("保存成功", "success");
-      } else {
-        await XU.api.post("/admin/categories", payload);
-        XU.toast("新增成功", "success");
-        xuCategoriesState.page = 1;
-      }
-      xuCloseModal("xuCategoryModal");
-      xuLoadCategories();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    } finally {
-      if (submit) {
-        submit.disabled = false;
-      }
-    }
-  }
-
-  async function xuCategoriesTableClick(event) {
-    var btn = event.target.closest("button[data-act]");
-    if (!btn) {
-      return;
-    }
-    var id = btn.getAttribute("data-id");
-    var item = xuFindById(xuCategoriesState.list, id);
-    if (btn.getAttribute("data-act") === "edit") {
-      if (item) {
-        xuOpenCategoryForm(item);
-      }
-      return;
-    }
-    var tip = item && xuNum(item.xu_book_count) > 0
-      ? "该分类下还有 " + item.xu_book_count + " 本图书，删除可能失败，确定继续吗？"
-      : "确定删除该分类吗？删除后不可恢复。";
-    var ok = await xuConfirm("删除分类", tip);
-    if (!ok) {
-      return;
-    }
-    try {
-      await XU.api.del("/admin/categories/" + id);
-      XU.toast("删除成功", "success");
-      if (xuCategoriesState.list.length === 1 && xuCategoriesState.page > 1) {
-        xuCategoriesState.page -= 1;
-      }
-      xuLoadCategories();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuCategoriesInit() {
-    var form = document.getElementById("xuCategoryForm");
-    var tbody = document.getElementById("xuCategoriesBody");
-    var kw = document.getElementById("xuCategoriesKw");
-    var add = document.getElementById("xuCategoryAdd");
-    var timer = null;
-
-    xuBindModalClose(document.getElementById("xuCategoryModal"));
-    if (form) {
-      form.addEventListener("submit", xuSubmitCategory);
-    }
-    if (add) {
-      add.addEventListener("click", function () { xuOpenCategoryForm(null); });
-    }
-    if (tbody) {
-      tbody.addEventListener("click", xuCategoriesTableClick);
-    }
-    if (kw) {
-      kw.addEventListener("input", function () {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          xuCategoriesState.kw = kw.value.trim();
-          xuCategoriesState.page = 1;
-          xuLoadCategories();
-        }, 300);
+      xu_tbody.querySelectorAll("[data-xu-edit]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_open_edit(xu_btn.getAttribute("data-xu-edit"));
+        });
+      });
+      xu_tbody.querySelectorAll("[data-xu-del]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_delete_category(xu_btn.getAttribute("data-xu-del"));
+        });
       });
     }
 
-    XU.admin._refresh = xuLoadCategories;
-    xuLoadCategories();
+    function xu_load_categories() {
+      if (xu_tbody) {
+        xu_tbody.innerHTML = '<tr><td colspan="6" class="xu_admin_loading">加载中…</td></tr>';
+      }
+      xu_call("GET", "/admin/categories", { page: xu_ui.page, size: xu_ui.size, kw: xu_ui.kw }).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          if (xu_tbody) {
+            xu_tbody.innerHTML = '<tr><td colspan="6" class="xu_admin_state">加载失败，请稍后重试</td></tr>';
+          }
+          xu_notify_error(xu_res.message || "分类列表加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        var xu_list = Array.isArray(xu_data.list) ? xu_data.list : [];
+        var xu_total_num = xu_to_number(xu_data.total, xu_list.length);
+        xu_ui.rows = xu_list;
+        xu_ui.page = xu_to_number(xu_data.page, xu_ui.page);
+        xu_ui.size = xu_to_number(xu_data.size, xu_ui.size);
+        xu_render_categories(xu_list, xu_total_num);
+        xu_render_pager(xu_pager, xu_total_num, xu_ui.page, xu_ui.size, function (xu_target) {
+          xu_ui.page = xu_target;
+          xu_load_categories();
+        });
+      });
+    }
+
+    function xu_open_new() {
+      if (!xu_form) {
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = null;
+      if (xu_title_el) {
+        xu_title_el.textContent = "新增分类";
+      }
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_open_edit(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      if (!xu_form || !xu_item) {
+        xu_notify_error("未找到该分类数据");
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = xu_item.id;
+      if (xu_title_el) {
+        xu_title_el.textContent = "编辑分类";
+      }
+      xu_set_value(xu_form, "xu_name", xu_item.xu_name);
+      xu_set_value(xu_form, "xu_slug", xu_item.xu_slug);
+      xu_set_value(xu_form, "xu_desc", xu_item.xu_desc);
+      xu_set_value(xu_form, "xu_sort", xu_item.xu_sort);
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_submit_category(xu_event) {
+      xu_event.preventDefault();
+      if (!xu_form) {
+        return;
+      }
+      var xu_error = xu_validate(xu_form);
+      if (xu_error) {
+        xu_modal_error(xu_modal, xu_error);
+        return;
+      }
+      xu_modal_error(xu_modal, "");
+
+      var xu_body = {
+        xu_name: xu_value(xu_form, "xu_name"),
+        xu_slug: xu_value(xu_form, "xu_slug"),
+        xu_desc: xu_value(xu_form, "xu_desc"),
+        xu_sort: xu_to_number(xu_read_number(xu_form, "xu_sort"), 0)
+      };
+
+      var xu_is_edit = xu_ui.edit_id !== null && xu_ui.edit_id !== undefined;
+      var xu_method = xu_is_edit ? "PUT" : "POST";
+      var xu_path = xu_is_edit ? "/admin/categories/" + encodeURIComponent(xu_ui.edit_id) : "/admin/categories";
+
+      xu_set_submit_disabled(xu_form, true);
+      xu_call(xu_method, xu_path, xu_body).then(function (xu_res) {
+        xu_set_submit_disabled(xu_form, false);
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "分类保存失败");
+          return;
+        }
+        xu_notify_ok(xu_is_edit ? "分类已更新" : "分类已新增");
+        xu_close_modal(xu_modal);
+        xu_load_categories();
+      });
+    }
+
+    function xu_delete_category(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      var xu_name = xu_item ? xu_item.xu_name : "该分类";
+      if (!window.confirm("确定删除分类「" + xu_name + "」吗？删除后不可恢复。")) {
+        return;
+      }
+      xu_call("DELETE", "/admin/categories/" + encodeURIComponent(xu_id)).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "删除失败");
+          return;
+        }
+        xu_notify_ok("分类已删除");
+        if (xu_ui.rows.length === 1 && xu_ui.page > 1) {
+          xu_ui.page -= 1;
+        }
+        xu_load_categories();
+      });
+    }
+
+    if (xu_search) {
+      var xu_search_run = xu_debounce(function () {
+        xu_ui.kw = String(xu_search.value || "").trim();
+        xu_ui.page = 1;
+        xu_load_categories();
+      }, 300);
+      xu_search.addEventListener("input", xu_search_run);
+    }
+    if (xu_add_btn) {
+      xu_add_btn.addEventListener("click", xu_open_new);
+    }
+    if (xu_form) {
+      xu_form.addEventListener("submit", xu_submit_category);
+    }
+
+    xu_load_categories();
   }
 
   /* ==================== 书评管理 ==================== */
+  function xu_init_reviews() {
+    var xu_search = document.querySelector("[data-xu-search]");
+    var xu_status_filter = document.querySelector("[data-xu-filter-status]");
+    var xu_tbody = document.querySelector("[data-xu-tbody]");
+    var xu_pager = document.querySelector("[data-xu-pager]");
+    var xu_total = document.querySelector("[data-xu-total]");
+    var xu_add_btn = document.querySelector("[data-xu-add]");
+    var xu_modal = document.querySelector("[data-xu-modal]");
+    var xu_form = xu_modal ? xu_modal.querySelector("[data-xu-form]") : null;
+    var xu_title_el = xu_modal ? xu_modal.querySelector("[data-xu-modal-title]") : null;
+    var xu_book_select = xu_field(xu_form, "xu_book_id");
+    var xu_user_select = xu_field(xu_form, "xu_user_id");
 
-  var xuReviewsState = { page: 1, size: 10, kw: "", status: "", list: [], total: 0 };
-  var xuReviewOptionsPromise = null;
+    var xu_ui = { page: 1, size: 10, kw: "", status: "", rows: [], edit_id: null };
 
-  async function xuLoadReviewOptions() {
-    if (xuReviewOptionsPromise) {
-      return xuReviewOptionsPromise;
-    }
-    xuReviewOptionsPromise = (async function () {
-      try {
-        var result = await Promise.all([
-          XU.api.get("/admin/books", { page: 1, size: 50 }),
-          XU.api.get("/admin/users", { page: 1, size: 50 })
-        ]);
-        console.log("[admin] 书评表单选项：", result);
-        var bookSelect = document.getElementById("xuReviewBook");
-        var userSelect = document.getElementById("xuReviewUser");
-        if (bookSelect) {
-          bookSelect.innerHTML = '<option value="">请选择图书</option>' +
-            (result[0].list || []).map(function (book) {
-              return '<option value="' + xuEsc(book.id) + '">' + xuEsc(book.xu_title) + '</option>';
-            }).join("");
-        }
-        if (userSelect) {
-          userSelect.innerHTML = '<option value="">请选择用户</option>' +
-            (result[1].list || []).map(function (user) {
-              return '<option value="' + xuEsc(user.id) + '">' + xuEsc(user.xu_nickname) + '</option>';
-            }).join("");
-        }
-      } catch (xu_err) {
-        xuReviewOptionsPromise = null;
-        console.error("[admin] 书评表单选项加载失败：", xu_err);
+    xu_setup_modal(xu_modal);
+
+    function xu_render_reviews(xu_list, xu_total_num) {
+      if (!xu_tbody) {
+        return;
       }
-    })();
-    return xuReviewOptionsPromise;
-  }
-
-  async function xuLoadReviews() {
-    var tbody = document.getElementById("xuReviewsBody");
-    var count = document.getElementById("xuReviewsCount");
-    if (!tbody) {
-      return;
-    }
-    tbody.innerHTML = xuLoadingRow(8);
-    xuSetCount(count, "加载中…");
-    try {
-      var response;
-      if (xuReviewsState.status) {
-        response = await XU.api.get("/admin/reviews", { page: 1, size: 50, kw: xuReviewsState.kw });
-        var filtered = (response.list || []).filter(function (review) {
-          return review.xu_status === xuReviewsState.status;
-        });
-        xuReviewsState.total = filtered.length;
-        var maxPage = Math.max(1, Math.ceil(filtered.length / xuReviewsState.size));
-        if (xuReviewsState.page > maxPage) {
-          xuReviewsState.page = maxPage;
-        }
-        var start = (xuReviewsState.page - 1) * xuReviewsState.size;
-        xuReviewsState.list = filtered.slice(start, start + xuReviewsState.size);
-      } else {
-        response = await XU.api.get("/admin/reviews", {
-          page: xuReviewsState.page,
-          size: xuReviewsState.size,
-          kw: xuReviewsState.kw
-        });
-        xuReviewsState.total = xuNum(response.total);
-        xuReviewsState.list = response.list || [];
+      if (xu_total) {
+        xu_total.textContent = "共 " + xu_total_num + " 条书评";
       }
-      console.log("[admin] 书评列表：", response);
-      xuRenderReviews();
-    } catch (xu_err) {
-      tbody.innerHTML = xuEmptyRow(8, "书评加载失败，请重试");
-      xuSetCount(count, "");
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuRenderReviews() {
-    var tbody = document.getElementById("xuReviewsBody");
-    var count = document.getElementById("xuReviewsCount");
-    var pager = document.getElementById("xuReviewsPager");
-    if (!tbody) {
-      return;
-    }
-    if (!xuReviewsState.list.length) {
-      tbody.innerHTML = xuEmptyRow(8, "暂无符合条件的书评");
-    } else {
-      tbody.innerHTML = xuReviewsState.list.map(function (review) {
-        var content = review.xu_content || "";
-        var short = content.length > 60 ? content.slice(0, 60) + "…" : content;
-        return '<tr>' +
-          '<td class="xu_admin-nowrap">' + xuEsc(review.xu_book_title || "未知图书") + '</td>' +
-          '<td class="xu_admin-nowrap">' + xuEsc(review.xu_nickname || "匿名用户") + '</td>' +
-          '<td>' + xuNum(review.xu_rating).toFixed(1) + '</td>' +
-          '<td><div class="xu_admin-cell-clip" title="' + xuEsc(content) + '">' + xuEsc(short) + '</div>' +
-          '<button type="button" class="xu_admin-linkbtn" data-act="view" data-id="' + xuEsc(review.id) + '">查看全文</button></td>' +
-          '<td>' + xuNum(review.xu_likes) + '</td>' +
-          '<td>' + xuReviewStatusBadge(review.xu_status) + '</td>' +
-          '<td class="xu_admin-nowrap">' + xuDateTime(review.xu_created_at) + '</td>' +
-          '<td><div class="xu_admin-actions">' +
-          '<button type="button" class="xu_admin-linkbtn" data-act="edit" data-id="' + xuEsc(review.id) + '">编辑</button>' +
-          '<button type="button" class="xu_admin-linkbtn xu_admin-linkbtn--danger" data-act="del" data-id="' + xuEsc(review.id) + '">删除</button>' +
-          '</div></td>' +
-          '</tr>';
+      if (!xu_list.length) {
+        xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_state">暂无符合条件的书评</td></tr>';
+        return;
+      }
+      xu_tbody.innerHTML = xu_list.map(function (xu_item) {
+        return "<tr>" +
+          "<td><span class=\"xu_table_title\" title=\"" + xu_esc(xu_item.xu_book_title) + "\">" +
+            xu_esc(xu_item.xu_book_title || "未知图书") + "</span></td>" +
+          "<td>" + xu_esc(xu_item.xu_nickname || "匿名用户") + "</td>" +
+          "<td>" + xu_esc(xu_item.xu_rating === null || xu_item.xu_rating === undefined ? "-" : xu_item.xu_rating) + "</td>" +
+          '<td><span class="xu_cell_ellipsis" title="' + xu_esc(xu_item.xu_content) + '">' +
+            xu_esc(xu_excerpt(xu_item.xu_content, 40)) + "</span></td>" +
+          "<td>" + xu_to_number(xu_item.xu_likes, 0) + "</td>" +
+          "<td>" + xu_review_status_badge(xu_item.xu_status) + "</td>" +
+          "<td>" + xu_esc(xu_fmt_time(xu_item.xu_created_at || xu_item.created_at)) + "</td>" +
+          "<td><div class=\"xu_table_actions\">" +
+            '<button type="button" class="xu_btn xu_btn_sm" data-xu-edit="' + xu_esc(xu_item.id) + '">编辑</button>' +
+            '<button type="button" class="xu_btn xu_btn_sm xu_btn_danger" data-xu-del="' + xu_esc(xu_item.id) + '">删除</button>' +
+          "</div></td>" +
+        "</tr>";
       }).join("");
-    }
-    xuSetCount(count, "共 " + xuReviewsState.total + " 条书评");
-    XU.layout.renderPager(pager, xuReviewsState.total, xuReviewsState.page, xuReviewsState.size, function (page) {
-      xuReviewsState.page = page;
-      xuLoadReviews();
-    });
-  }
 
-  function xuOpenReviewForm(review) {
-    var form = document.getElementById("xuReviewForm");
-    var title = document.getElementById("xuReviewModalTitle");
-    if (!form) {
-      return;
-    }
-    form.reset();
-    xuClearErrors(form);
-    form.setAttribute("data-id", review ? review.id : "");
-    if (title) {
-      title.textContent = review ? "编辑书评" : "新增书评";
-    }
-    var data = review || {
-      xu_rating: 8,
-      xu_likes: 0,
-      xu_status: "published"
-    };
-    var bookSelect = document.getElementById("xuReviewBook");
-    var userSelect = document.getElementById("xuReviewUser");
-    var needOptions = (bookSelect && bookSelect.options.length <= 1) ||
-      (userSelect && userSelect.options.length <= 1);
-    if (needOptions) {
-      xuLoadReviewOptions().then(function () {
-        xuFillForm(form, data);
+      xu_tbody.querySelectorAll("[data-xu-edit]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_open_edit(xu_btn.getAttribute("data-xu-edit"));
+        });
       });
-    } else {
-      xuFillForm(form, data);
-    }
-    xuOpenModal("xuReviewModal");
-  }
-
-  async function xuSubmitReview(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    if (!xuValidate(form)) {
-      XU.toast("请先完善表单必填项", "error");
-      return;
-    }
-    var id = form.getAttribute("data-id");
-    var payload = xuFormPayload(form);
-    var submit = form.querySelector('[type="submit"]');
-    if (submit) {
-      submit.disabled = true;
-    }
-    try {
-      if (id) {
-        await XU.api.put("/admin/reviews/" + id, payload);
-        XU.toast("保存成功", "success");
-      } else {
-        await XU.api.post("/admin/reviews", payload);
-        XU.toast("新增成功", "success");
-        xuReviewsState.page = 1;
-      }
-      xuCloseModal("xuReviewModal");
-      xuLoadReviews();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    } finally {
-      if (submit) {
-        submit.disabled = false;
-      }
-    }
-  }
-
-  function xuOpenReviewView(review) {
-    var meta = document.getElementById("xuReviewViewMeta");
-    var content = document.getElementById("xuReviewViewContent");
-    if (meta) {
-      meta.innerHTML =
-        '<span>图书：' + xuEsc(review.xu_book_title || "未知图书") + '</span>' +
-        '<span>用户：' + xuEsc(review.xu_nickname || "匿名用户") + '</span>' +
-        '<span>评分：' + xuNum(review.xu_rating).toFixed(1) + '</span>' +
-        '<span>点赞：' + xuNum(review.xu_likes) + '</span>' +
-        '<span>时间：' + xuDateTime(review.xu_created_at) + '</span>';
-    }
-    if (content) {
-      content.textContent = review.xu_content || "";
-    }
-    xuOpenModal("xuReviewViewModal");
-  }
-
-  async function xuReviewsTableClick(event) {
-    var btn = event.target.closest("button[data-act]");
-    if (!btn) {
-      return;
-    }
-    var id = btn.getAttribute("data-id");
-    var review = xuFindById(xuReviewsState.list, id);
-    var act = btn.getAttribute("data-act");
-    if (act === "edit") {
-      if (review) {
-        xuOpenReviewForm(review);
-      }
-      return;
-    }
-    if (act === "view") {
-      if (review) {
-        xuOpenReviewView(review);
-      }
-      return;
-    }
-    var ok = await xuConfirm("删除书评", "确定删除这条书评吗？删除后不可恢复。");
-    if (!ok) {
-      return;
-    }
-    try {
-      await XU.api.del("/admin/reviews/" + id);
-      XU.toast("删除成功", "success");
-      if (xuReviewsState.list.length === 1 && xuReviewsState.page > 1) {
-        xuReviewsState.page -= 1;
-      }
-      xuLoadReviews();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuReviewsInit() {
-    var form = document.getElementById("xuReviewForm");
-    var tbody = document.getElementById("xuReviewsBody");
-    var kw = document.getElementById("xuReviewsKw");
-    var status = document.getElementById("xuReviewsStatus");
-    var add = document.getElementById("xuReviewAdd");
-    var timer = null;
-
-    xuBindModalClose(document.getElementById("xuReviewModal"));
-    xuBindModalClose(document.getElementById("xuReviewViewModal"));
-    if (form) {
-      form.addEventListener("submit", xuSubmitReview);
-    }
-    if (add) {
-      add.addEventListener("click", function () { xuOpenReviewForm(null); });
-    }
-    if (tbody) {
-      tbody.addEventListener("click", xuReviewsTableClick);
-    }
-    if (kw) {
-      kw.addEventListener("input", function () {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          xuReviewsState.kw = kw.value.trim();
-          xuReviewsState.page = 1;
-          xuLoadReviews();
-        }, 300);
-      });
-    }
-    if (status) {
-      status.addEventListener("change", function () {
-        xuReviewsState.status = status.value;
-        xuReviewsState.page = 1;
-        xuLoadReviews();
+      xu_tbody.querySelectorAll("[data-xu-del]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_delete_review(xu_btn.getAttribute("data-xu-del"));
+        });
       });
     }
 
-    XU.admin._refresh = xuLoadReviews;
-    xuLoadReviewOptions();
-    xuLoadReviews();
+    function xu_load_reviews() {
+      if (xu_tbody) {
+        xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_loading">加载中…</td></tr>';
+      }
+      xu_call("GET", "/admin/reviews", {
+        page: xu_ui.page,
+        size: xu_ui.size,
+        kw: xu_ui.kw,
+        status: xu_ui.status
+      }).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          if (xu_tbody) {
+            xu_tbody.innerHTML = '<tr><td colspan="8" class="xu_admin_state">加载失败，请稍后重试</td></tr>';
+          }
+          xu_notify_error(xu_res.message || "书评列表加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        var xu_list = Array.isArray(xu_data.list) ? xu_data.list : [];
+        var xu_total_num = xu_to_number(xu_data.total, xu_list.length);
+        xu_ui.rows = xu_list;
+        xu_ui.page = xu_to_number(xu_data.page, xu_ui.page);
+        xu_ui.size = xu_to_number(xu_data.size, xu_ui.size);
+        xu_render_reviews(xu_list, xu_total_num);
+        xu_render_pager(xu_pager, xu_total_num, xu_ui.page, xu_ui.size, function (xu_target) {
+          xu_ui.page = xu_target;
+          xu_load_reviews();
+        });
+      });
+    }
+
+    function xu_fill_review_options() {
+      if (xu_book_select) {
+        xu_book_select.innerHTML = '<option value="">加载中…</option>';
+        xu_book_select.disabled = true;
+      }
+      if (xu_user_select) {
+        xu_user_select.innerHTML = '<option value="">加载中…</option>';
+        xu_user_select.disabled = true;
+      }
+      return xu_call("GET", "/admin/books", { page: 1, size: 50 }).then(function (xu_res) {
+        var xu_books = xu_res.code === 0 && xu_res.data && Array.isArray(xu_res.data.list) ? xu_res.data.list : [];
+        if (xu_book_select) {
+          var xu_book_html = ['<option value="">请选择图书</option>'];
+          xu_books.forEach(function (xu_book) {
+            xu_book_html.push('<option value="' + xu_esc(xu_book.id) + '">' +
+              xu_esc(xu_book.xu_title || ("#" + xu_book.id)) + "</option>");
+          });
+          xu_book_select.innerHTML = xu_book_html.join("");
+          xu_book_select.disabled = false;
+        }
+        return xu_call("GET", "/admin/users", { page: 1, size: 50 });
+      }).then(function (xu_res) {
+        var xu_users = xu_res.code === 0 && xu_res.data && Array.isArray(xu_res.data.list) ? xu_res.data.list : [];
+        if (xu_user_select) {
+          var xu_user_html = ['<option value="">请选择用户</option>'];
+          xu_users.forEach(function (xu_user) {
+            xu_user_html.push('<option value="' + xu_esc(xu_user.id) + '">' +
+              xu_esc(xu_user.xu_nickname || xu_user.xu_email || ("#" + xu_user.id)) + "</option>");
+          });
+          xu_user_select.innerHTML = xu_user_html.join("");
+          xu_user_select.disabled = false;
+        }
+      });
+    }
+
+    function xu_open_new() {
+      if (!xu_form) {
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = null;
+      if (xu_title_el) {
+        xu_title_el.textContent = "新增书评";
+      }
+      xu_set_value(xu_form, "xu_likes", 0);
+      xu_open_modal(xu_modal);
+      xu_fill_review_options();
+    }
+
+    function xu_open_edit(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      if (!xu_form || !xu_item) {
+        xu_notify_error("未找到该书评数据");
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = xu_item.id;
+      if (xu_title_el) {
+        xu_title_el.textContent = "编辑书评";
+      }
+      if (xu_book_select) {
+        xu_book_select.innerHTML = '<option value="' + xu_esc(xu_item.xu_book_id) + '">' +
+          xu_esc(xu_item.xu_book_title || ("#" + xu_item.xu_book_id)) + "</option>";
+        xu_book_select.value = xu_item.xu_book_id === undefined || xu_item.xu_book_id === null ? "" : String(xu_item.xu_book_id);
+        xu_book_select.disabled = true;
+      }
+      if (xu_user_select) {
+        xu_user_select.innerHTML = '<option value="' + xu_esc(xu_item.xu_user_id) + '">' +
+          xu_esc(xu_item.xu_nickname || ("#" + xu_item.xu_user_id)) + "</option>";
+        xu_user_select.value = xu_item.xu_user_id === undefined || xu_item.xu_user_id === null ? "" : String(xu_item.xu_user_id);
+        xu_user_select.disabled = true;
+      }
+      xu_set_value(xu_form, "xu_rating", xu_item.xu_rating);
+      xu_set_value(xu_form, "xu_likes", xu_item.xu_likes);
+      xu_set_value(xu_form, "xu_content", xu_item.xu_content);
+      xu_set_value(xu_form, "xu_status", xu_item.xu_status || "published");
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_submit_review(xu_event) {
+      xu_event.preventDefault();
+      if (!xu_form) {
+        return;
+      }
+      var xu_error = xu_validate(xu_form);
+      if (xu_error) {
+        xu_modal_error(xu_modal, xu_error);
+        return;
+      }
+      xu_modal_error(xu_modal, "");
+
+      var xu_is_edit = xu_ui.edit_id !== null && xu_ui.edit_id !== undefined;
+      var xu_body = {
+        xu_book_id: xu_value(xu_form, "xu_book_id") || null,
+        xu_user_id: xu_value(xu_form, "xu_user_id") || null,
+        xu_rating: xu_to_number(xu_read_number(xu_form, "xu_rating"), 0),
+        xu_content: xu_value(xu_form, "xu_content"),
+        xu_likes: xu_to_number(xu_read_number(xu_form, "xu_likes"), 0),
+        xu_status: xu_value(xu_form, "xu_status") || "published"
+      };
+
+      var xu_method = xu_is_edit ? "PUT" : "POST";
+      var xu_path = xu_is_edit ? "/admin/reviews/" + encodeURIComponent(xu_ui.edit_id) : "/admin/reviews";
+
+      xu_set_submit_disabled(xu_form, true);
+      xu_call(xu_method, xu_path, xu_body).then(function (xu_res) {
+        xu_set_submit_disabled(xu_form, false);
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "书评保存失败");
+          return;
+        }
+        xu_notify_ok(xu_is_edit ? "书评已更新" : "书评已新增");
+        xu_close_modal(xu_modal);
+        if (!xu_is_edit) {
+          xu_ui.page = 1;
+        }
+        xu_load_reviews();
+      });
+    }
+
+    function xu_delete_review(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      var xu_book = xu_item ? (xu_item.xu_book_title || "该图书") : "该图书";
+      if (!window.confirm("确定删除《" + xu_book + "》的这条书评吗？")) {
+        return;
+      }
+      xu_call("DELETE", "/admin/reviews/" + encodeURIComponent(xu_id)).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "删除失败");
+          return;
+        }
+        xu_notify_ok("书评已删除");
+        if (xu_ui.rows.length === 1 && xu_ui.page > 1) {
+          xu_ui.page -= 1;
+        }
+        xu_load_reviews();
+      });
+    }
+
+    if (xu_search) {
+      var xu_search_run = xu_debounce(function () {
+        xu_ui.kw = String(xu_search.value || "").trim();
+        xu_ui.page = 1;
+        xu_load_reviews();
+      }, 300);
+      xu_search.addEventListener("input", xu_search_run);
+    }
+    if (xu_status_filter) {
+      xu_status_filter.addEventListener("change", function () {
+        xu_ui.status = xu_status_filter.value;
+        xu_ui.page = 1;
+        xu_load_reviews();
+      });
+    }
+    if (xu_add_btn) {
+      xu_add_btn.addEventListener("click", xu_open_new);
+    }
+    if (xu_form) {
+      xu_form.addEventListener("submit", xu_submit_review);
+    }
+
+    xu_load_reviews();
   }
 
   /* ==================== 用户管理 ==================== */
+  function xu_init_users() {
+    var xu_search = document.querySelector("[data-xu-search]");
+    var xu_status_filter = document.querySelector("[data-xu-filter-status]");
+    var xu_tbody = document.querySelector("[data-xu-tbody]");
+    var xu_pager = document.querySelector("[data-xu-pager]");
+    var xu_total = document.querySelector("[data-xu-total]");
+    var xu_add_btn = document.querySelector("[data-xu-add]");
+    var xu_modal = document.querySelector("[data-xu-modal]");
+    var xu_form = xu_modal ? xu_modal.querySelector("[data-xu-form]") : null;
+    var xu_title_el = xu_modal ? xu_modal.querySelector("[data-xu-modal-title]") : null;
 
-  var xuUsersState = { page: 1, size: 8, kw: "", list: [], total: 0 };
+    var xu_ui = { page: 1, size: 10, kw: "", status: "", rows: [], edit_id: null };
 
-  function xuIsSelf(id) {
-    var user = XU.auth.user();
-    return !!user && String(user.id) === String(id);
-  }
+    xu_setup_modal(xu_modal);
 
-  async function xuLoadUsers() {
-    var tbody = document.getElementById("xuUsersBody");
-    var count = document.getElementById("xuUsersCount");
-    if (!tbody) {
-      return;
-    }
-    tbody.innerHTML = xuLoadingRow(7);
-    xuSetCount(count, "加载中…");
-    try {
-      var response = await XU.api.get("/admin/users", {
-        page: xuUsersState.page,
-        size: xuUsersState.size,
-        kw: xuUsersState.kw
-      });
-      console.log("[admin] 用户列表：", response);
-      xuUsersState.total = xuNum(response.total);
-      xuUsersState.list = response.list || [];
-      xuRenderUsers();
-    } catch (xu_err) {
-      tbody.innerHTML = xuEmptyRow(7, "用户加载失败，请重试");
-      xuSetCount(count, "");
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuRenderUsers() {
-    var tbody = document.getElementById("xuUsersBody");
-    var count = document.getElementById("xuUsersCount");
-    var pager = document.getElementById("xuUsersPager");
-    if (!tbody) {
-      return;
-    }
-    if (!xuUsersState.list.length) {
-      tbody.innerHTML = xuEmptyRow(7, "暂无符合条件的用户");
-    } else {
-      tbody.innerHTML = xuUsersState.list.map(function (user) {
-        var self = xuIsSelf(user.id);
-        return '<tr>' +
-          '<td><img class="xu_admin-avatar" src="' + XU.cover(user.xu_avatar) + '" alt="' + xuEsc(user.xu_nickname) + '"></td>' +
-          '<td><div class="xu_admin-cell-title">' + xuEsc(user.xu_nickname) + '</div></td>' +
-          '<td class="xu_admin-nowrap">' + xuEsc(user.xu_email) + '</td>' +
-          '<td>' + xuRoleBadge(user.xu_role) + '</td>' +
-          '<td>' + xuUserStatusBadge(user.xu_status) + '</td>' +
-          '<td class="xu_admin-nowrap">' + xuDateTime(user.xu_created_at) + '</td>' +
-          '<td><div class="xu_admin-actions">' +
-          '<button type="button" class="xu_admin-linkbtn" data-act="edit" data-id="' + xuEsc(user.id) + '">编辑</button>' +
-          '<button type="button" class="xu_admin-linkbtn xu_admin-linkbtn--danger" data-act="del" data-id="' + xuEsc(user.id) + '"' +
-          (self ? ' disabled title="不能删除当前登录管理员"' : '') + '>删除</button>' +
-          '</div></td>' +
-          '</tr>';
+    function xu_render_users(xu_list, xu_total_num) {
+      if (!xu_tbody) {
+        return;
+      }
+      if (xu_total) {
+        xu_total.textContent = "共 " + xu_total_num + " 位用户";
+      }
+      if (!xu_list.length) {
+        xu_tbody.innerHTML = '<tr><td colspan="7" class="xu_admin_state">暂无符合条件的用户</td></tr>';
+        return;
+      }
+      xu_tbody.innerHTML = xu_list.map(function (xu_item) {
+        var xu_nick = xu_item.xu_nickname || xu_item.nickname || "未命名";
+        return "<tr>" +
+          "<td>" +
+            '<img class="xu_table_avatar" src="' +
+              xu_esc(xu_img_src(xu_item.xu_avatar, "../images/xu_avatar_default.svg")) +
+              '" alt="' + xu_esc(xu_nick) + '">' +
+          "</td>" +
+          "<td>" + xu_esc(xu_nick) + "</td>" +
+          "<td>" + xu_esc(xu_item.xu_email || "-") + "</td>" +
+          "<td>" + xu_role_text_badge(xu_item.xu_role) + "</td>" +
+          "<td>" + xu_user_status_badge(xu_item.xu_status) + "</td>" +
+          "<td>" + xu_esc(xu_fmt_time(xu_item.xu_created_at || xu_item.created_at)) + "</td>" +
+          "<td><div class=\"xu_table_actions\">" +
+            '<button type="button" class="xu_btn xu_btn_sm" data-xu-edit="' + xu_esc(xu_item.id) + '">编辑</button>' +
+            '<button type="button" class="xu_btn xu_btn_sm xu_btn_danger" data-xu-del="' + xu_esc(xu_item.id) + '">删除</button>' +
+          "</div></td>" +
+        "</tr>";
       }).join("");
-    }
-    xuSetCount(count, "共 " + xuUsersState.total + " 位用户");
-    XU.layout.renderPager(pager, xuUsersState.total, xuUsersState.page, xuUsersState.size, function (page) {
-      xuUsersState.page = page;
-      xuLoadUsers();
-    });
-  }
 
-  function xuOpenUserForm(user) {
-    var form = document.getElementById("xuUserForm");
-    var title = document.getElementById("xuUserModalTitle");
-    var email = document.getElementById("xuUserEmail");
-    var role = document.getElementById("xuUserRole");
-    if (!form) {
-      return;
-    }
-    form.reset();
-    xuClearErrors(form);
-    form.setAttribute("data-id", user.id);
-    if (title) {
-      title.textContent = "编辑用户";
-    }
-    if (email) {
-      email.textContent = user.xu_email || "—";
-    }
-    xuFillForm(form, user);
-    if (role) {
-      role.disabled = xuIsSelf(user.id);
-      role.title = role.disabled ? "不能修改当前登录管理员的角色" : "";
-    }
-    xuOpenModal("xuUserModal");
-  }
-
-  async function xuSubmitUser(event) {
-    event.preventDefault();
-    var form = event.currentTarget;
-    if (!xuValidate(form)) {
-      XU.toast("请先完善表单必填项", "error");
-      return;
-    }
-    var id = form.getAttribute("data-id");
-    var payload = xuFormPayload(form);
-    var submit = form.querySelector('[type="submit"]');
-    if (submit) {
-      submit.disabled = true;
-    }
-    try {
-      await XU.api.put("/admin/users/" + id, payload);
-      XU.toast("保存成功", "success");
-      xuCloseModal("xuUserModal");
-      xuLoadUsers();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    } finally {
-      if (submit) {
-        submit.disabled = false;
-      }
-    }
-  }
-
-  async function xuUsersTableClick(event) {
-    var btn = event.target.closest("button[data-act]");
-    if (!btn || btn.disabled) {
-      return;
-    }
-    var id = btn.getAttribute("data-id");
-    var user = xuFindById(xuUsersState.list, id);
-    if (btn.getAttribute("data-act") === "edit") {
-      if (user) {
-        xuOpenUserForm(user);
-      }
-      return;
-    }
-    if (xuIsSelf(id)) {
-      XU.toast("不能删除当前登录的管理员", "error");
-      return;
-    }
-    var ok = await xuConfirm("删除用户", "确定删除用户「" + (user ? user.xu_nickname : "该用户") + "」吗？删除后不可恢复。");
-    if (!ok) {
-      return;
-    }
-    try {
-      await XU.api.del("/admin/users/" + id);
-      XU.toast("删除成功", "success");
-      if (xuUsersState.list.length === 1 && xuUsersState.page > 1) {
-        xuUsersState.page -= 1;
-      }
-      xuLoadUsers();
-    } catch (xu_err) {
-      xuHandleError(xu_err);
-    }
-  }
-
-  function xuUsersInit() {
-    var form = document.getElementById("xuUserForm");
-    var tbody = document.getElementById("xuUsersBody");
-    var kw = document.getElementById("xuUsersKw");
-    var timer = null;
-
-    xuBindModalClose(document.getElementById("xuUserModal"));
-    if (form) {
-      form.addEventListener("submit", xuSubmitUser);
-    }
-    if (tbody) {
-      tbody.addEventListener("click", xuUsersTableClick);
-    }
-    if (kw) {
-      kw.addEventListener("input", function () {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () {
-          xuUsersState.kw = kw.value.trim();
-          xuUsersState.page = 1;
-          xuLoadUsers();
-        }, 300);
+      xu_tbody.querySelectorAll("[data-xu-edit]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_open_edit(xu_btn.getAttribute("data-xu-edit"));
+        });
+      });
+      xu_tbody.querySelectorAll("[data-xu-del]").forEach(function (xu_btn) {
+        xu_btn.addEventListener("click", function () {
+          xu_delete_user(xu_btn.getAttribute("data-xu-del"));
+        });
       });
     }
 
-    XU.admin._refresh = xuLoadUsers;
-    xuLoadUsers();
+    function xu_load_users() {
+      if (xu_tbody) {
+        xu_tbody.innerHTML = '<tr><td colspan="7" class="xu_admin_loading">加载中…</td></tr>';
+      }
+      xu_call("GET", "/admin/users", {
+        page: xu_ui.page,
+        size: xu_ui.size,
+        kw: xu_ui.kw,
+        status: xu_ui.status
+      }).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          if (xu_tbody) {
+            xu_tbody.innerHTML = '<tr><td colspan="7" class="xu_admin_state">加载失败，请稍后重试</td></tr>';
+          }
+          xu_notify_error(xu_res.message || "用户列表加载失败");
+          return;
+        }
+        var xu_data = xu_res.data || {};
+        var xu_list = Array.isArray(xu_data.list) ? xu_data.list : [];
+        var xu_total_num = xu_to_number(xu_data.total, xu_list.length);
+        xu_ui.rows = xu_list;
+        xu_ui.page = xu_to_number(xu_data.page, xu_ui.page);
+        xu_ui.size = xu_to_number(xu_data.size, xu_ui.size);
+        xu_render_users(xu_list, xu_total_num);
+        xu_render_pager(xu_pager, xu_total_num, xu_ui.page, xu_ui.size, function (xu_target) {
+          xu_ui.page = xu_target;
+          xu_load_users();
+        });
+      });
+    }
+
+    function xu_open_new() {
+      if (!xu_form) {
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = null;
+      if (xu_title_el) {
+        xu_title_el.textContent = "新增用户";
+      }
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_open_edit(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      if (!xu_form || !xu_item) {
+        xu_notify_error("未找到该用户数据");
+        return;
+      }
+      xu_reset_form(xu_form);
+      xu_modal_error(xu_modal, "");
+      xu_ui.edit_id = xu_item.id;
+      if (xu_title_el) {
+        xu_title_el.textContent = "编辑用户";
+      }
+      xu_set_value(xu_form, "xu_nickname", xu_item.xu_nickname || xu_item.nickname);
+      xu_set_value(xu_form, "xu_email", xu_item.xu_email);
+      xu_set_value(xu_form, "xu_avatar", xu_item.xu_avatar);
+      xu_set_value(xu_form, "xu_bio", xu_item.xu_bio);
+      xu_set_value(xu_form, "xu_role", xu_item.xu_role || "user");
+      xu_set_value(xu_form, "xu_status", xu_item.xu_status || "active");
+      xu_open_modal(xu_modal);
+    }
+
+    function xu_submit_user(xu_event) {
+      xu_event.preventDefault();
+      if (!xu_form) {
+        return;
+      }
+      var xu_error = xu_validate(xu_form);
+      if (xu_error) {
+        xu_modal_error(xu_modal, xu_error);
+        return;
+      }
+      xu_modal_error(xu_modal, "");
+
+      var xu_body = {
+        xu_nickname: xu_value(xu_form, "xu_nickname"),
+        xu_email: xu_value(xu_form, "xu_email"),
+        xu_avatar: xu_value(xu_form, "xu_avatar") || "./images/xu_avatar_default.svg",
+        xu_bio: xu_value(xu_form, "xu_bio"),
+        xu_role: xu_value(xu_form, "xu_role") || "user",
+        xu_status: xu_value(xu_form, "xu_status") || "active"
+      };
+
+      var xu_is_edit = xu_ui.edit_id !== null && xu_ui.edit_id !== undefined;
+      var xu_method = xu_is_edit ? "PUT" : "POST";
+      var xu_path = xu_is_edit ? "/admin/users/" + encodeURIComponent(xu_ui.edit_id) : "/admin/users";
+
+      xu_set_submit_disabled(xu_form, true);
+      xu_call(xu_method, xu_path, xu_body).then(function (xu_res) {
+        xu_set_submit_disabled(xu_form, false);
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "用户保存失败");
+          return;
+        }
+        xu_notify_ok(xu_is_edit ? "用户已更新" : "用户已新增");
+        xu_close_modal(xu_modal);
+        xu_load_users();
+      });
+    }
+
+    function xu_delete_user(xu_id) {
+      var xu_item = xu_find_row(xu_ui.rows, xu_id);
+      var xu_current = window.xu_get_user ? window.xu_get_user() : null;
+      var xu_same_id = xu_current && String(xu_current.id) === String(xu_id);
+      var xu_same_email = xu_current && xu_item && xu_current.xu_email && xu_current.xu_email === xu_item.xu_email;
+      if (xu_same_id || xu_same_email) {
+        xu_notify_error("不能删除当前登录的管理员账号");
+        return;
+      }
+      var xu_nick = xu_item ? (xu_item.xu_nickname || xu_item.xu_email) : "该用户";
+      if (!window.confirm("确定删除用户「" + xu_nick + "」吗？删除后不可恢复。")) {
+        return;
+      }
+      xu_call("DELETE", "/admin/users/" + encodeURIComponent(xu_id)).then(function (xu_res) {
+        if (xu_res.code !== 0) {
+          xu_notify_error(xu_res.message || "删除失败");
+          return;
+        }
+        xu_notify_ok("用户已删除");
+        if (xu_ui.rows.length === 1 && xu_ui.page > 1) {
+          xu_ui.page -= 1;
+        }
+        xu_load_users();
+      });
+    }
+
+    if (xu_search) {
+      var xu_search_run = xu_debounce(function () {
+        xu_ui.kw = String(xu_search.value || "").trim();
+        xu_ui.page = 1;
+        xu_load_users();
+      }, 300);
+      xu_search.addEventListener("input", xu_search_run);
+    }
+    if (xu_status_filter) {
+      xu_status_filter.addEventListener("change", function () {
+        xu_ui.status = xu_status_filter.value;
+        xu_ui.page = 1;
+        xu_load_users();
+      });
+    }
+    if (xu_add_btn) {
+      xu_add_btn.addEventListener("click", xu_open_new);
+    }
+    if (xu_form) {
+      xu_form.addEventListener("submit", xu_submit_user);
+    }
+
+    xu_load_users();
   }
 
   /* ==================== 启动 ==================== */
-
-  var xuPageInits = {
-    dashboard: xuDashboardInit,
-    books: xuBooksInit,
-    categories: xuCategoriesInit,
-    reviews: xuReviewsInit,
-    users: xuUsersInit
-  };
-
-  async function xuBoot() {
-    var ok = await XU.auth.requireAdmin();
-    if (!ok) {
+  function xu_admin_boot() {
+    if (!xu_guard()) {
       return;
     }
-    xuMountSidebar();
-    xuMountTopbar();
-    xuRenderIconSlots();
-    var shell = document.querySelector(".xu_admin");
-    if (shell) {
-      shell.classList.add("xu_is-ready");
+    xu_render_top_user();
+    xu_bind_logout();
+    xu_highlight_side();
+
+    var xu_page_el = document.querySelector("[data-xu-page]");
+    var xu_page = xu_page_el ? xu_page_el.getAttribute("data-xu-page") : "";
+    console.log("[xu_admin] 初始化后台页面：", xu_page);
+    if (xu_page === "dashboard") {
+      xu_init_dashboard();
+    } else if (xu_page === "books") {
+      xu_init_books();
+    } else if (xu_page === "categories") {
+      xu_init_categories();
+    } else if (xu_page === "reviews") {
+      xu_init_reviews();
+    } else if (xu_page === "users") {
+      xu_init_users();
+    } else {
+      console.error("[xu_admin] 未识别的后台页面标识：", xu_page);
     }
-    var init = xuPageInits[xu_pageKey] || xuPageInits.dashboard;
-    init();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", xuBoot);
+    document.addEventListener("DOMContentLoaded", xu_admin_boot);
   } else {
-    xuBoot();
+    xu_admin_boot();
   }
-})();
+})(window, document);

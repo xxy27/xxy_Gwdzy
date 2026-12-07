@@ -265,6 +265,62 @@ async function searchBooks(url: URL) {
   return ok({ total: count || 0, page, size, list: (data || []).map(mapBook) });
 }
 
+async function listNews(url: URL) {
+  const { page, size, from, to } = pageParams(url);
+  const category = (url.searchParams.get("category") || "").trim();
+  const isTop = url.searchParams.get("isTop") || url.searchParams.get("is_top") || "";
+  const keyword = (url.searchParams.get("kw") || "").trim();
+
+  let query = admin.from("xu_news").select("*", { count: "exact" });
+  if (category && category !== "全部") {
+    query = query.eq("xu_category", category);
+  }
+  if (isTop === "true" || isTop === "1") {
+    query = query.eq("xu_is_top", true);
+  }
+  if (keyword) {
+    query = query.or(`xu_title.ilike.${likeValue(keyword)},xu_summary.ilike.${likeValue(keyword)}`);
+  }
+  query = query
+    .order("xu_is_top", { ascending: false })
+    .order("xu_published_at", { ascending: false })
+    .range(from, to);
+
+  const { data, error, count } = await query;
+  if (error) {
+    throw error;
+  }
+  return ok({ total: count || 0, page, size, list: data || [] });
+}
+
+async function listBookReviews(url: URL) {
+  const { page, size, from, to } = pageParams(url);
+  const bookId = Number(url.searchParams.get("bookId") || url.searchParams.get("book_id") || 0);
+  if (!bookId) {
+    return fail(400, "缺少图书 id");
+  }
+  const { data, error, count } = await admin
+    .from("xu_reviews")
+    .select("*, xu_profiles(xu_nickname, xu_avatar)", { count: "exact" })
+    .eq("xu_book_id", bookId)
+    .eq("xu_status", "published")
+    .order("xu_created_at", { ascending: false })
+    .range(from, to);
+  if (error) {
+    throw error;
+  }
+  const list = (data || []).map((review) => {
+    const profile = review.xu_profiles as { xu_nickname?: string; xu_avatar?: string } | null;
+    return {
+      ...review,
+      xu_nickname: profile?.xu_nickname || "书友",
+      xu_avatar: profile?.xu_avatar || "./images/xu_avatar_default.svg",
+      xu_profiles: undefined,
+    };
+  });
+  return ok({ total: count || 0, page, size, list });
+}
+
 async function register(req: Request) {
   const body = await bodyOf(req);
   const nickname = String(body.xu_nickname || "").trim();
@@ -363,6 +419,36 @@ async function me(req: Request) {
   return ok({ user: auth.profile });
 }
 
+async function updateProfile(req: Request) {
+  const auth = await getAuth(req);
+  if (!auth?.profile) {
+    return fail(401, "未登录");
+  }
+  const body = await bodyOf(req);
+  const payload = pick(body, ["xu_nickname", "xu_bio", "xu_avatar"]);
+  if (!Object.keys(payload).length) {
+    return fail(400, "没有可更新的字段");
+  }
+  if (payload.xu_nickname !== undefined) {
+    const nickname = String(payload.xu_nickname).trim();
+    if (nickname.length < 2 || nickname.length > 20) {
+      return fail(400, "昵称需为 2-20 个字符");
+    }
+    payload.xu_nickname = nickname;
+  }
+  const { data, error } = await admin
+    .from("xu_profiles")
+    .update(payload)
+    .eq("id", auth.profile.id)
+    .select()
+    .single();
+  if (error) {
+    console.error("更新资料失败：", error);
+    return fail(409, error.message || "保存失败");
+  }
+  return ok({ user: data });
+}
+
 async function listFavorites(req: Request) {
   const auth = await getAuth(req);
   if (!auth?.profile) {
@@ -385,7 +471,7 @@ async function addFavorite(req: Request) {
     return fail(401, "未登录");
   }
   const body = await bodyOf(req);
-  const bookId = Number(body.xu_book_id || 0);
+  const bookId = Number(body.xu_book_id || body.book_id || 0);
   if (!bookId) {
     return fail(400, "缺少图书 id");
   }
@@ -401,12 +487,12 @@ async function addFavorite(req: Request) {
   return ok({ favorited: true });
 }
 
-async function removeFavorite(req: Request, url: URL) {
+async function removeFavorite(req: Request, url: URL, pathBookId?: string) {
   const auth = await getAuth(req);
   if (!auth?.profile) {
     return fail(401, "未登录");
   }
-  const bookId = Number(url.searchParams.get("book_id") || 0);
+  const bookId = Number(pathBookId || url.searchParams.get("book_id") || url.searchParams.get("bookId") || 0);
   if (!bookId) {
     return fail(400, "缺少图书 id");
   }
@@ -443,11 +529,14 @@ async function addUserReview(req: Request) {
     return fail(401, "未登录");
   }
   const body = await bodyOf(req);
-  const bookId = Number(body.xu_book_id || 0);
-  const content = String(body.xu_content || "").trim();
-  const rating = Number(body.xu_rating || 0);
+  const bookId = Number(body.xu_book_id || body.book_id || 0);
+  const content = String(body.xu_content || body.content || "").trim();
+  const rating = Number(body.xu_rating || body.rating || 0);
   if (!bookId || content.length < 5) {
     return fail(400, "请填写完整的书评内容");
+  }
+  if (content.length > 500) {
+    return fail(400, "书评内容不能超过 500 字");
   }
   if (rating < 0 || rating > 10) {
     return fail(400, "评分需在 0-10 之间");
@@ -467,6 +556,26 @@ async function addUserReview(req: Request) {
     throw error;
   }
   return ok({ review: data });
+}
+
+async function deleteUserReview(req: Request, url: URL, pathId?: string) {
+  const auth = await getAuth(req);
+  if (!auth?.profile) {
+    return fail(401, "未登录");
+  }
+  const id = Number(pathId || url.searchParams.get("id") || 0);
+  if (!id) {
+    return fail(400, "缺少书评 id");
+  }
+  const { error } = await admin
+    .from("xu_reviews")
+    .delete()
+    .eq("id", id)
+    .eq("xu_user_id", auth.profile.id);
+  if (error) {
+    throw error;
+  }
+  return ok({ deleted: true });
 }
 
 async function adminList(resource: string, url: URL) {
@@ -489,6 +598,14 @@ async function adminList(resource: string, url: URL) {
     } else {
       query = query.or(`xu_nickname.ilike.${likeValue(keyword)},xu_email.ilike.${likeValue(keyword)}`);
     }
+  }
+
+  const status = (url.searchParams.get("status") || "").trim();
+  if (resource === "reviews" && status) {
+    query = query.eq("xu_status", status);
+  }
+  if (resource === "users" && status) {
+    query = query.eq("xu_status", status);
   }
 
   if (resource === "categories") {
@@ -734,7 +851,7 @@ async function aiGuide(req: Request) {
     return fail(401, "未登录");
   }
   const body = await bodyOf(req);
-  const bookId = Number(body.book_id || 0);
+  const bookId = Number(body.book_id || body.id || 0);
   if (!bookId) {
     return fail(400, "缺少图书 id");
   }
@@ -776,7 +893,7 @@ async function aiGuide(req: Request) {
 
 async function aiRecommend(req: Request) {
   const body = await bodyOf(req);
-  const keyword = String(body.kw || "").trim();
+  const keyword = String(body.kw || body.keyword || "").trim();
   if (!keyword) {
     return fail(400, "缺少关键词");
   }
@@ -846,14 +963,32 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       return ok({ list: data || [] });
     }
+    if (method === "GET" && path === "/news/list") return await listNews(url);
+    if (method === "GET" && path === "/reviews/list") return await listBookReviews(url);
+
     if (method === "POST" && path === "/auth/register") return await register(req);
     if (method === "POST" && path === "/auth/login") return await login(req);
     if (method === "GET" && path === "/auth/me") return await me(req);
-    if (method === "GET" && path === "/user/favorites") return await listFavorites(req);
-    if (method === "POST" && path === "/user/favorites") return await addFavorite(req);
-    if (method === "DELETE" && path === "/user/favorites") return await removeFavorite(req, url);
+    if (method === "PUT" && path === "/user/profile") return await updateProfile(req);
+
+    if (method === "GET" && (path === "/favorites" || path === "/user/favorites")) return await listFavorites(req);
+    if (method === "POST" && (path === "/favorites" || path === "/user/favorites")) return await addFavorite(req);
+    if (method === "DELETE" && (path === "/favorites" || path === "/user/favorites")) {
+      return await removeFavorite(req, url);
+    }
+    const favoriteMatch = path.match(/^\/favorites\/(\d+)$/);
+    if (method === "DELETE" && favoriteMatch) {
+      return await removeFavorite(req, url, favoriteMatch[1]);
+    }
+
+    if (method === "GET" && path === "/reviews") return await listUserReviews(req);
+    if (method === "POST" && path === "/reviews") return await addUserReview(req);
     if (method === "GET" && path === "/user/reviews") return await listUserReviews(req);
     if (method === "POST" && path === "/user/reviews") return await addUserReview(req);
+    const reviewMatch = path.match(/^\/reviews\/(\d+)$/);
+    if (method === "DELETE" && reviewMatch) {
+      return await deleteUserReview(req, url, reviewMatch[1]);
+    }
 
     if (method === "GET" && path === "/admin/stat/overview") {
       const guard = await requireAdmin(req);

@@ -7,116 +7,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>仪表盘 | 豆瓣读书后台</title>
-  <link rel="stylesheet" href="../css/xu_main.css">
-  <link rel="stylesheet" href="../fonts/xu_icons.css">
+  <title>后台 · 仪表盘 | 徐昕妤</title>
+  <link rel="icon" href="../images/xu_favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/xu_admin.css">
 </head>
-<body data-xu-page="admin" data-xu-admin="dashboard">
-  <div class="xu_admin">
-    <aside class="xu_admin__side" id="xuAdminSide"></aside>
-    <div class="xu_admin__main">
-      <header class="xu_admin__topbar">
-        <div class="xu_admin__crumb" id="xuAdminCrumb"></div>
-        <div class="xu_admin__actions">
-          <span class="xu_admin__who">
-            <img id="xuAdminAvatar" src="../images/xu_avatar_default.svg" alt="管理员头像">
-            <span id="xuAdminName">管理员</span>
-          </span>
-          <button type="button" class="xu_admin__refresh" id="xuAdminRefresh">刷新</button>
+<body class="xu_admin_body">
+  <aside class="xu_admin_side">
+    <div class="xu_admin_brand">豆瓣读书 · 后台</div>
+    <nav class="xu_admin_nav">
+      <a data-xu-nav href="./index.html">仪表盘</a>
+      <a data-xu-nav href="./xu_books.html">图书管理</a>
+      <a data-xu-nav href="./xu_categories.html">分类管理</a>
+      <a data-xu-nav href="./xu_reviews.html">书评管理</a>
+      <a data-xu-nav href="./xu_users.html">用户管理</a>
+      <a href="../index.html">返回前台</a>
+      <a href="#" data-xu-admin-logout>退出登录</a>
+    </nav>
+  </aside>
+
+  <div class="xu_admin_main">
+    <header class="xu_admin_top">
+      <span class="xu_admin_crumb">后台 / 仪表盘</span>
+      <span class="xu_admin_user" data-xu-admin-user></span>
+    </header>
+
+    <main class="xu_admin_content" data-xu-page="dashboard">
+      <section class="xu_admin_card xu_admin_hero">
+        <div>
+          <h1>仪表盘</h1>
+          <p>豆瓣读书后台数据总览，实时取自统计接口，便于演示与巡检。</p>
         </div>
-      </header>
+        <button type="button" class="xu_btn xu_btn_primary" data-xu-refresh>刷新数据</button>
+      </section>
 
-      <main class="xu_admin__content">
-        <div class="xu_stat-grid" id="xuStatCards">
-          <div class="xu_stat-card xu_stat-card--books">
-            <div class="xu_stat-card__icon" data-xu-icon="book"></div>
-            <div class="xu_stat-card__body">
-              <div class="xu_stat-card__value" data-card="books">-</div>
-              <div class="xu_stat-card__label">图书总数</div>
-            </div>
-          </div>
-          <div class="xu_stat-card xu_stat-card--categories">
-            <div class="xu_stat-card__icon" data-xu-icon="category"></div>
-            <div class="xu_stat-card__body">
-              <div class="xu_stat-card__value" data-card="categories">-</div>
-              <div class="xu_stat-card__label">分类数</div>
-            </div>
-          </div>
-          <div class="xu_stat-card xu_stat-card--users">
-            <div class="xu_stat-card__icon" data-xu-icon="user"></div>
-            <div class="xu_stat-card__body">
-              <div class="xu_stat-card__value" data-card="users">-</div>
-              <div class="xu_stat-card__label">用户数</div>
-            </div>
-          </div>
-          <div class="xu_stat-card xu_stat-card--reviews">
-            <div class="xu_stat-card__icon" data-xu-icon="comment"></div>
-            <div class="xu_stat-card__body">
-              <div class="xu_stat-card__value" data-card="reviews">-</div>
-              <div class="xu_stat-card__label">书评数</div>
-            </div>
-          </div>
+      <section class="xu_stat_grid">
+        <article class="xu_admin_card xu_stat_card">
+          <span class="xu_stat_label">图书总数</span>
+          <strong class="xu_stat_value" data-xu-stat="books">--</strong>
+        </article>
+        <article class="xu_admin_card xu_stat_card">
+          <span class="xu_stat_label">分类总数</span>
+          <strong class="xu_stat_value" data-xu-stat="categories">--</strong>
+        </article>
+        <article class="xu_admin_card xu_stat_card">
+          <span class="xu_stat_label">用户总数</span>
+          <strong class="xu_stat_value" data-xu-stat="users">--</strong>
+        </article>
+        <article class="xu_admin_card xu_stat_card">
+          <span class="xu_stat_label">书评总数</span>
+          <strong class="xu_stat_value" data-xu-stat="reviews">--</strong>
+        </article>
+      </section>
+
+      <section class="xu_admin_chart_grid">
+        <article class="xu_admin_card">
+          <h2>分类图书占比</h2>
+          <div class="xu_chart" data-xu-chart="category"></div>
+        </article>
+        <article class="xu_admin_card">
+          <h2>近 7 天新增书评 / 用户</h2>
+          <div class="xu_chart" data-xu-chart="recent"></div>
+        </article>
+      </section>
+
+      <section class="xu_admin_card">
+        <h2>评分区间分布</h2>
+        <div class="xu_chart" data-xu-chart="rating"></div>
+      </section>
+
+      <section class="xu_admin_card">
+        <h2>浏览量 Top5</h2>
+        <div class="xu_table_wrap">
+          <table class="xu_table">
+            <thead>
+              <tr>
+                <th class="xu_col_rank">排名</th>
+                <th>书名</th>
+                <th class="xu_col_views">浏览量</th>
+              </tr>
+            </thead>
+            <tbody data-xu-top-viewed></tbody>
+          </table>
         </div>
-
-        <div class="xu_admin-grid">
-          <section class="xu_admin-panel">
-            <div class="xu_admin-panel__head">
-              <span class="xu_admin-panel__title">近 7 天新增书评 / 用户</span>
-              <span class="xu_admin-panel__hint">按天统计</span>
-            </div>
-            <div class="xu_admin-panel__body">
-              <div class="xu_chart" id="xuChartRecent"></div>
-            </div>
-          </section>
-
-          <section class="xu_admin-panel">
-            <div class="xu_admin-panel__head">
-              <span class="xu_admin-panel__title">各分类图书占比</span>
-              <span class="xu_admin-panel__hint">仅统计上架图书</span>
-            </div>
-            <div class="xu_admin-panel__body">
-              <div class="xu_chart" id="xuChartCategory"></div>
-            </div>
-          </section>
-
-          <section class="xu_admin-panel">
-            <div class="xu_admin-panel__head">
-              <span class="xu_admin-panel__title">评分区间分布</span>
-              <span class="xu_admin-panel__hint">豆瓣式 10 分制</span>
-            </div>
-            <div class="xu_admin-panel__body">
-              <div class="xu_chart" id="xuChartRating"></div>
-            </div>
-          </section>
-
-          <section class="xu_admin-panel">
-            <div class="xu_admin-panel__head">
-              <span class="xu_admin-panel__title">浏览榜 Top5</span>
-              <span class="xu_admin-panel__hint">按浏览量排序</span>
-            </div>
-            <div class="xu_admin-panel__body xu_admin-panel__body--flush">
-              <table class="xu_admin-table xu_admin-table--rank">
-                <thead>
-                  <tr>
-                    <th style="width:70px">排名</th>
-                    <th>书名</th>
-                    <th style="width:110px">浏览量</th>
-                  </tr>
-                </thead>
-                <tbody id="xuTopViewedBody">
-                  <tr><td class="xu_admin-table__empty" colspan="3"><div class="xu_loading"><span class="xu_spinner"></span>加载中…</div></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   </div>
 
   <script src="../js/xu_api.js"></script>
-  <script src="../js/xu_auth.js"></script>
   <script src="../js/xu_common.js"></script>
   <script src="../js/vendor/echarts.min.js"></script>
   <script src="../js/xu_admin.js"></script>

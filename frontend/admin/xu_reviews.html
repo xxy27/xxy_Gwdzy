@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台 · 书评管理 | 徐昕妤</title>
+  <link rel="icon" href="../images/xu_favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/xu_admin.css">
+</head>
+<body class="xu_admin_body">
+  <aside class="xu_admin_side">
+    <div class="xu_admin_brand">豆瓣读书 · 后台</div>
+    <nav class="xu_admin_nav">
+      <a data-xu-nav href="./index.html">仪表盘</a>
+      <a data-xu-nav href="./xu_books.html">图书管理</a>
+      <a data-xu-nav href="./xu_categories.html">分类管理</a>
+      <a data-xu-nav href="./xu_reviews.html">书评管理</a>
+      <a data-xu-nav href="./xu_users.html">用户管理</a>
+      <a href="../index.html">返回前台</a>
+      <a href="#" data-xu-admin-logout>退出登录</a>
+    </nav>
+  </aside>
+
+  <div class="xu_admin_main">
+    <header class="xu_admin_top">
+      <span class="xu_admin_crumb">后台 / 书评管理</span>
+      <span class="xu_admin_user" data-xu-admin-user></span>
+    </header>
+
+    <main class="xu_admin_content" data-xu-page="reviews">
+      <section class="xu_admin_card">
+        <div class="xu_toolbar">
+          <input class="xu_input xu_search" type="text" placeholder="搜索书评内容 / 图书 / 昵称" data-xu-search>
+          <select class="xu_input xu_select xu_filter" data-xu-filter-status>
+            <option value="">全部状态</option>
+            <option value="published">已发布</option>
+            <option value="pending">待审核</option>
+            <option value="hidden">已隐藏</option>
+          </select>
+          <button class="xu_btn xu_btn_primary" type="button" data-xu-add>新增书评</button>
+          <span class="xu_toolbar_total" data-xu-total>共 0 条书评</span>
+        </div>
+
+        <div class="xu_table_wrap">
+          <table class="xu_table">
+            <thead>
+              <tr>
+                <th>图书</th>
+                <th>用户</th>
+                <th class="xu_col_rating">评分</th>
+                <th>内容摘要</th>
+                <th class="xu_col_likes">点赞</th>
+                <th class="xu_col_status">状态</th>
+                <th class="xu_col_time">时间</th>
+                <th class="xu_col_actions">操作</th>
+              </tr>
+            </thead>
+            <tbody data-xu-tbody></tbody>
+          </table>
+        </div>
+
+        <div class="xu_admin_pager" data-xu-pager></div>
+      </section>
+
+      <div class="xu_modal" data-xu-modal hidden>
+        <div class="xu_modal_mask" data-xu-modal-close></div>
+        <div class="xu_modal_card" role="dialog" aria-modal="true">
+          <header class="xu_modal_head">
+            <h2 data-xu-modal-title>编辑书评</h2>
+            <button type="button" class="xu_modal_close" data-xu-modal-close aria-label="关闭">×</button>
+          </header>
+          <form data-xu-form novalidate>
+            <div class="xu_form_grid">
+              <label class="xu_field">
+                <span>图书 *</span>
+                <select class="xu_input xu_select" name="xu_book_id" required data-xu-label="图书">
+                  <option value="">请选择图书</option>
+                </select>
+              </label>
+              <label class="xu_field">
+                <span>用户 *</span>
+                <select class="xu_input xu_select" name="xu_user_id" required data-xu-label="用户">
+                  <option value="">请选择用户</option>
+                </select>
+              </label>
+              <label class="xu_field">
+                <span>评分（1-5）*</span>
+                <input class="xu_input" type="number" name="xu_rating" min="1" max="5" step="1" required data-xu-label="评分">
+              </label>
+              <label class="xu_field">
+                <span>点赞数</span>
+                <input class="xu_input" type="number" name="xu_likes" min="0" step="1">
+              </label>
+              <label class="xu_field">
+                <span>状态</span>
+                <select class="xu_input xu_select" name="xu_status">
+                  <option value="published">已发布</option>
+                  <option value="pending">待审核</option>
+                  <option value="hidden">已隐藏</option>
+                </select>
+              </label>
+              <label class="xu_field xu_field_full">
+                <span>书评内容 *</span>
+                <textarea class="xu_input xu_textarea" name="xu_content" rows="6" required data-xu-label="内容"></textarea>
+              </label>
+            </div>
+            <div class="xu_form_error" data-xu-form-error></div>
+            <footer class="xu_modal_foot">
+              <button type="button" class="xu_btn" data-xu-modal-close>取消</button>
+              <button type="submit" class="xu_btn xu_btn_primary" data-xu-submit>保存</button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/xu_api.js"></script>
+  <script src="../js/xu_common.js"></script>
+  <script src="../js/xu_admin.js"></script>
+</body>
+</html>
