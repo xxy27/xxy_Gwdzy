@@ -64,7 +64,7 @@
   - [x] SubTask 9.1: 对照评分标准自查：URL 传参、未登录拦截、图表真实数据、无 CDN、无多余文件
   - [x] SubTask 9.2: Chrome/Edge 与不同视口宽度兼容性测试，记录问题并修复
   - [x] SubTask 9.3: 确认 `xuxinyu_prompt.md` ≥10 条、`xu_database.md` 与接口文档完整
-  - [ ] SubTask 9.4: 分功能提交（≥3 次，Conventional Commits）并推送到 GitHub 公开仓库
+  - [x] SubTask 9.4: 分功能提交（≥3 次，Conventional Commits）并推送到 GitHub 公开仓库
   - [x] SubTask 9.5: 更新 `README.md` 发布链接，整理源码包（不含 `node_modules`、`.env`）
   - [ ] SubTask 9.6: 演示视频（MP4，1–3 分钟）与项目报告素材准备（本人完成）
 

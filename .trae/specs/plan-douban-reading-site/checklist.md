@@ -74,7 +74,7 @@
 
 ## 发布与文档
 
-- [ ] GitHub 仓库公开可 clone（`https://github.com/xxy27/xxy_Gwdzy.git`），提交 ≥3 次，信息符合 Conventional Commits
+- [x] GitHub 仓库公开可 clone（`https://github.com/xxy27/xxy_Gwdzy.git`），提交 ≥3 次，信息符合 Conventional Commits
 - [x] `xuxinyu_prompt.md` 提示词记录不少于 10 条，含时间、全文、模型
 - [x] 接口文档 `24001010927-徐昕妤-interface.md` 每个接口含路径、方法、请求参数、响应示例
 - [x] `xu_database.md` 按执行顺序记录建表/策略/测试数据 SQL
