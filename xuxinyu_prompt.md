@@ -119,3 +119,9 @@ xu_database.md：每次建表、改表或插入数据后，
 ## 2026-12-07 17:15 | DeepSeek-V4.1-Flash
 
 上传到github
+
+---
+
+## 2026-12-07 17:35 | DeepSeek-V4.1-Flash
+
+`d:\AI Web 4\douban_read.html#L398-718`首页的数据用我已有的这些，同步更新数据库里的数据，图片在 `d:\24001010927-徐昕妤\img3\`里
