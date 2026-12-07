@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图书列表 | 豆瓣读书 · 阅读社区</title>
+  <link rel="stylesheet" href="./css/xu_main.css">
+  <link rel="stylesheet" href="./fonts/xu_icons.css">
+  <link rel="stylesheet" href="./css/xu_list.css">
+</head>
+<body data-xu-page="list">
+  <div id="xuHeader"></div>
+
+  <main class="xu_container">
+    <nav class="xu_breadcrumb" aria-label="面包屑">
+      <a href="./index.html">首页</a><span>/</span>图书
+    </nav>
+
+    <div class="xu_page-head">
+      <div>
+        <h1 class="xu_page-title">图书分类</h1>
+        <p class="xu_page-desc">按分类浏览全部图书，支持综合、评分、最新与价格排序。</p>
+      </div>
+      <div class="xu_list-summary" id="xuSummary"></div>
+    </div>
+
+    <section class="xu_filter" aria-label="分类与排序">
+      <div class="xu_filter__tabs" id="xuTabs"></div>
+      <div class="xu_filter__sort" id="xuSort">
+        <button type="button" data-sort="default" class="xu_is-active">综合</button>
+        <button type="button" data-sort="rating">评分</button>
+        <button type="button" data-sort="new">最新</button>
+        <button type="button" data-sort="price">价格</button>
+      </div>
+    </section>
+
+    <div class="xu_list-loading xu_hidden" id="xuListLoading">
+      <span class="xu_spinner"></span>正在加载图书…
+    </div>
+
+    <div class="xu_layout xu_mt16">
+      <div class="xu_layout__main">
+        <div class="xu_book-grid" id="xuBooks"></div>
+        <div class="xu_pager" id="xuPager"></div>
+      </div>
+      <aside class="xu_layout__side">
+        <section class="xu_card xu_side-block">
+          <div class="xu_card__head" id="xuCatTitle">全部分类</div>
+          <div class="xu_card__body">
+            <p class="xu_side-text" id="xuCatDesc">浏览站内全部图书，使用上方分类与排序快速筛选你感兴趣的书。</p>
+          </div>
+        </section>
+        <section class="xu_card xu_side-block">
+          <div class="xu_card__head">热门标签</div>
+          <div class="xu_card__body">
+            <div class="xu_tag-cloud" id="xuHotTags"><span class="xu_text-muted">暂无标签</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="xuFooter"></div>
+
+  <script src="./js/xu_api.js"></script>
+  <script src="./js/xu_auth.js"></script>
+  <script src="./js/xu_common.js"></script>
+  <script src="./js/xu_list.js"></script>
+</body>
+</html>

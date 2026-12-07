@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f6ff">
+  <title>新闻列表 | 徐昕妤</title>
+  <link rel="stylesheet" href="./css/xu_news.css">
+</head>
+<body>
+  <div class="xu_page">
+    <header class="xu_topbar">
+      <a class="xu_back" href="./index.html">← 返回首页</a>
+      <span class="xu_brand">徐昕妤 · 新闻中心</span>
+    </header>
+
+    <section class="xu_hero">
+      <div class="xu_hero_text">
+        <p class="xu_eyebrow">SUPABASE · NEWS LIST</p>
+        <h1 class="xu_title">新闻列表</h1>
+        <p class="xu_desc">数据读取自 Supabase 数据表 <code>xu_news</code>，默认按置顶与发布时间排序。</p>
+      </div>
+      <div class="xu_stats">
+        <div class="xu_stat">
+          <span class="xu_stat_num" id="xuStatTotal">--</span>
+          <span class="xu_stat_label">新闻总数</span>
+        </div>
+        <div class="xu_stat">
+          <span class="xu_stat_num" id="xuStatCategory">--</span>
+          <span class="xu_stat_label">新闻分类</span>
+        </div>
+        <div class="xu_stat">
+          <span class="xu_stat_num" id="xuStatViews">--</span>
+          <span class="xu_stat_label">总阅读量</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="xu_toolbar">
+      <div class="xu_filters" id="xuFilters">
+        <button class="xu_filter xu_filter_active" type="button" data-category="全部">全部</button>
+      </div>
+      <div class="xu_tools">
+        <input class="xu_search" type="search" id="xuSearch" placeholder="搜索标题、摘要、来源或作者">
+        <select class="xu_sort" id="xuSort">
+          <option value="latest">最新发布</option>
+          <option value="hot">阅读最多</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="xu_state" id="xuState" hidden>
+      <p class="xu_state_text" id="xuStateText"></p>
+      <button class="xu_retry" type="button" id="xuRetry" hidden>重新加载</button>
+    </div>
+
+    <section class="xu_list" id="xuList" aria-live="polite"></section>
+
+    <footer class="xu_footer">
+      <span>徐昕妤 · 24001010927</span>
+      <span>原生 HTML / CSS / JavaScript · Supabase</span>
+    </footer>
+  </div>
+
+  <script src="./js/vendor/supabase.js"></script>
+  <script src="./js/xu_news.js"></script>
+</body>
+</html>

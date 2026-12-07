@@ -1,0 +1,80 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ---------- 顶部信息区 ---------- */
+.xu_detail-top { margin-top: 16px; }
+.xu_detail-info .xu_tags { margin-top: 14px; }
+.xu_detail-actions { flex-wrap: wrap; }
+.xu_detail-actions .xu_btn { height: 36px; padding: 0 18px; }
+.xu_detail-rating .xu_price { margin-left: auto; font-size: 16px; }
+.xu_detail-rating__stars .xu-icon { margin-right: 1px; font-size: 16px; color: #dcdcdc; }
+.xu_detail-rating__stars .xu-icon--fill { color: #f0a500; }
+
+/* ---------- 详情分区 ---------- */
+.xu_detail-section { margin-top: 16px; }
+.xu_detail-section h3 { display: flex; align-items: center; gap: 8px; }
+.xu_detail-text p + p { margin-top: 10px; }
+.xu_section-sub { color: var(--xu_muted); font-size: 13px; font-weight: 400; }
+.xu_catalog p { position: relative; padding-left: 14px; }
+.xu_catalog p::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 12px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--xu_green);
+}
+
+/* ---------- AI 导读 ---------- */
+.xu_ai-guide__head h3 { margin-bottom: 0; }
+.xu_ai-guide__body { min-height: 24px; }
+.xu_ai-guide__tags { flex-wrap: wrap; }
+.xu_ai-guide__badge--fallback { background: var(--xu_accent); }
+
+/* ---------- 书评 ---------- */
+.xu_review__content { white-space: pre-wrap; }
+.xu_review__stars { margin-top: 2px; font-size: 12px; }
+.xu_review__stars .xu-icon { margin-right: 1px; color: #dcdcdc; }
+.xu_review__stars .xu-icon--fill { color: #f0a500; }
+.xu_review__stars em { margin-left: 6px; color: var(--xu_accent); font-style: normal; font-weight: 600; }
+.xu_review__foot .xu-icon { font-size: 12px; }
+.xu_review__foot .xu-icon--fill { color: var(--xu_danger); }
+
+/* ---------- 相关推荐 ---------- */
+.xu_related {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--xu_line);
+}
+.xu_related:last-child { border-bottom: 0; }
+.xu_related__cover {
+  flex: none;
+  width: 62px;
+  height: 84px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--xu_green_soft);
+}
+.xu_related__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.xu_related__title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xu_related:hover .xu_related__title { color: var(--xu_green); }
+.xu_related__author { color: var(--xu_muted); font-size: 12px; }
+
+/* ---------- 空状态 ---------- */
+.xu_detail-empty { margin-top: 16px; background: #fff; border: 1px solid var(--xu_line); border-radius: 8px; }
+.xu_detail-empty .xu_btn { margin-top: 14px; }
+
+/* ---------- 写书评弹窗 ---------- */
+.xu_modal__body .xu_field__error:empty { min-height: 0; }
+.xu_modal__body .xu_textarea { min-height: 120px; }

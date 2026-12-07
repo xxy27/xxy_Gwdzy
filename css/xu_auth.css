@@ -1,0 +1,138 @@
+/*
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+*/
+
+/* ---------- 登录 / 注册 ---------- */
+.xu_auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+}
+.xu_auth-brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  font-size: 18px;
+}
+.xu_auth-aside__body h2 { font-size: 26px; line-height: 1.45; }
+.xu_auth-aside__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+  color: rgba(255, 255, 255, .82);
+  font-size: 13px;
+}
+.xu_auth-aside__list li { display: flex; align-items: center; gap: 8px; }
+.xu_auth-aside__list .xu-icon { flex: none; color: #bfe3d1; }
+
+.xu_auth-card--single {
+  display: block;
+  width: 480px;
+  min-height: 0;
+}
+.xu_auth-card--single .xu_auth-main { padding: 32px 40px 30px; }
+.xu_auth-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.xu_auth-brand-row img { width: 28px; height: 28px; }
+.xu_auth-brand-row span { font-size: 16px; font-weight: 700; letter-spacing: 1px; color: var(--xu_green_dark); }
+
+.xu_auth-alert {
+  display: none;
+  padding: 9px 12px;
+  border: 1px solid #f3c9c3;
+  border-radius: 4px;
+  background: #fdf0ee;
+  color: var(--xu_danger);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.xu_auth-alert.xu_is-show { display: block; }
+
+.xu_auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--xu_muted);
+  font-size: 13px;
+}
+.xu_auth-row a { color: var(--xu_green); }
+.xu_auth-row a:hover { color: var(--xu_green_dark); text-decoration: underline; }
+
+.xu_auth-terms { align-items: flex-start; line-height: 1.6; }
+.xu_auth-terms a { color: var(--xu_green); }
+.xu_auth-terms a:hover { text-decoration: underline; }
+
+.xu_strength-row { display: flex; align-items: center; gap: 10px; }
+.xu_strength-row .xu_strength { flex: 1 1 auto; }
+.xu_strength__label {
+  flex: none;
+  width: 28px;
+  text-align: right;
+  color: var(--xu_muted);
+  font-size: 12px;
+}
+.xu_strength__label.xu_is-weak { color: var(--xu_danger); }
+.xu_strength__label.xu_is-medium { color: var(--xu_accent); }
+.xu_strength__label.xu_is-strong { color: var(--xu_green); }
+
+.xu_input-wrap__btn.xu_is-active { color: var(--xu_green); }
+
+/* ---------- 个人中心 ---------- */
+.xu_profile-page { padding-top: 26px; padding-bottom: 20px; }
+.xu_profile-email { color: var(--xu_muted); font-size: 13px; }
+.xu_profile-role {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--xu_green_soft);
+  color: var(--xu_green_dark);
+  font-size: 12px;
+}
+.xu_profile-head__actions { flex: none; margin-left: 20px; }
+
+.xu_profile-panel { margin-top: 18px; }
+
+.xu_profile-info { display: grid; grid-template-columns: 110px 1fr; row-gap: 14px; margin: 0; }
+.xu_profile-info dt { color: var(--xu_muted); font-size: 13px; }
+.xu_profile-info dd { margin: 0; color: var(--xu_ink); }
+
+.xu_profile-fav-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; }
+
+.xu_profile-review {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px dashed var(--xu_line);
+}
+.xu_profile-review:last-child { border-bottom: 0; }
+.xu_profile-review__cover {
+  flex: none;
+  width: 56px;
+  height: 76px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--xu_green_soft);
+}
+.xu_profile-review__main { flex: 1 1 auto; min-width: 0; }
+.xu_profile-review__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xu_profile-review__title { font-size: 15px; font-weight: 600; color: var(--xu_ink); }
+.xu_profile-review__title:hover { color: var(--xu_green); }
+.xu_profile-review__meta { margin-top: 2px; color: var(--xu_muted); font-size: 12px; }
+.xu_profile-review__content { margin-top: 6px; color: var(--xu_ink_soft); line-height: 1.8; }
+
+.xu_empty .xu_btn { margin-top: 14px; }

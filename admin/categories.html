@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  姓名：【徐昕妤】 | 学号：【24001010927】 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分类管理 | 豆瓣读书后台</title>
+  <link rel="stylesheet" href="../css/xu_main.css">
+  <link rel="stylesheet" href="../fonts/xu_icons.css">
+  <link rel="stylesheet" href="../css/xu_admin.css">
+</head>
+<body data-xu-page="admin" data-xu-admin="categories">
+  <div class="xu_admin">
+    <aside class="xu_admin__side" id="xuAdminSide"></aside>
+    <div class="xu_admin__main">
+      <header class="xu_admin__topbar">
+        <div class="xu_admin__crumb" id="xuAdminCrumb"></div>
+        <div class="xu_admin__actions">
+          <span class="xu_admin__who">
+            <img id="xuAdminAvatar" src="../images/xu_avatar_default.svg" alt="管理员头像">
+            <span id="xuAdminName">管理员</span>
+          </span>
+          <button type="button" class="xu_admin__refresh" id="xuAdminRefresh">刷新</button>
+        </div>
+      </header>
+
+      <main class="xu_admin__content">
+        <div class="xu_admin-panel xu_admin-panel--pad">
+          <div class="xu_admin-toolbar">
+            <label class="xu_admin-search">
+              <span data-xu-icon="search"></span>
+              <input type="search" id="xuCategoriesKw" placeholder="搜索分类名称">
+            </label>
+            <span class="xu_admin-tip" id="xuCategoriesCount"></span>
+            <span class="xu_admin-toolbar__spacer"></span>
+            <button type="button" class="xu_btn xu_btn--primary xu_btn--sm" id="xuCategoryAdd">
+              <span data-xu-icon="plus"></span>新增分类
+            </button>
+          </div>
+
+          <div class="xu_admin-tablewrap">
+            <table class="xu_admin-table">
+              <thead>
+                <tr>
+                  <th style="width:130px">名称</th>
+                  <th style="width:140px">slug</th>
+                  <th>描述</th>
+                  <th style="width:70px">排序</th>
+                  <th style="width:90px">图书数量</th>
+                  <th style="width:150px">创建时间</th>
+                  <th style="width:104px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="xuCategoriesBody"></tbody>
+            </table>
+          </div>
+
+          <div class="xu_pager" id="xuCategoriesPager"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 新增 / 编辑分类 -->
+  <div class="xu_modal-mask" id="xuCategoryModal">
+    <div class="xu_modal">
+      <div class="xu_modal__head">
+        <div class="xu_modal__title" id="xuCategoryModalTitle">新增分类</div>
+        <button type="button" class="xu_modal__close" data-xu-close aria-label="关闭">×</button>
+      </div>
+      <form id="xuCategoryForm" novalidate>
+        <div class="xu_modal__body">
+          <div class="xu_admin-form">
+            <div class="xu_field">
+              <label class="xu_field__label" for="xuCategoryName">名称<em>*</em></label>
+              <input class="xu_input" id="xuCategoryName" name="xu_name" type="text" placeholder="如：文学" data-required data-label="分类名称">
+              <div class="xu_field__error" data-error="xu_name"></div>
+            </div>
+            <div class="xu_field">
+              <label class="xu_field__label" for="xuCategorySlug">slug<em>*</em></label>
+              <input class="xu_input" id="xuCategorySlug" name="xu_slug" type="text" placeholder="如：literature" data-required data-label="slug">
+              <div class="xu_field__error" data-error="xu_slug"></div>
+            </div>
+            <div class="xu_field xu_field--full">
+              <label class="xu_field__label" for="xuCategoryDesc">描述</label>
+              <textarea class="xu_textarea" id="xuCategoryDesc" name="xu_desc" placeholder="40 - 80 字的分类说明"></textarea>
+              <div class="xu_field__error" data-error="xu_desc"></div>
+            </div>
+            <div class="xu_field xu_field--full">
+              <label class="xu_field__label" for="xuCategorySort">排序值</label>
+              <input class="xu_input" id="xuCategorySort" name="xu_sort" type="number" step="1" placeholder="数字越小越靠前" data-min="0">
+              <div class="xu_field__hint">数值越小，在前台分类导航中越靠前。</div>
+              <div class="xu_field__error" data-error="xu_sort"></div>
+            </div>
+          </div>
+        </div>
+        <div class="xu_modal__foot">
+          <button type="button" class="xu_btn xu_btn--ghost" data-xu-close>取消</button>
+          <button type="submit" class="xu_btn xu_btn--primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/xu_api.js"></script>
+  <script src="../js/xu_auth.js"></script>
+  <script src="../js/xu_common.js"></script>
+  <script src="../js/vendor/echarts.min.js"></script>
+  <script src="../js/xu_admin.js"></script>
+</body>
+</html>
